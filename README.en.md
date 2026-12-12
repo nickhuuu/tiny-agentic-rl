@@ -116,7 +116,7 @@ tiny-agentic-rl/
 ## Experimental Results
 
 <p align="center">
-  <img src="docs/images/final200-results.png" alt="Final-200 Clean 2x2 paired evaluation results: strict success rate with 95% Wilson CI, terminal outcome composition, and GRPO conversion of SFT failures" width="100%" />
+  <img src="docs/images/results-overview.png" alt="Final-200 Clean 2x2 Main Experimental Results Overview" width="100%" />
 </p>
 
 ### Evaluation Protocol
@@ -159,7 +159,7 @@ All four configurations (`0.6B / 1.7B` × `SFT / SFT+GRPO`) share identical spli
 ## Trajectory Analysis
 
 <p align="center">
-  <img src="docs/images/trajectory-2449.png" alt="Final-200 Task #2449 three-checkpoint trajectory comparison across Base Qwen3-1.7B, LoRA SFT, and Online GRPO" width="100%" />
+  <img src="docs/images/trajectory-overview.png" alt="Final-200 Task #2449 Three-Checkpoint Trajectory Case Study: Base Qwen3-1.7B, LoRA SFT, and Online GRPO" width="100%" />
 </p>
 
 The figure above compares three `Qwen3-1.7B` checkpoints on Final-200 **Task #2449** (*small-pack condensed milk: 10–15 g per pack, ~15 packs, price ≤ ¥10*) under identical environment state and greedy decoding:

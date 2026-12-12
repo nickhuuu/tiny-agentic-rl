@@ -116,7 +116,7 @@ tiny-agentic-rl/
 ## 实验结果
 
 <p align="center">
-  <img src="docs/images/final200-results.png" alt="Final-200 Clean 2×2 配对实验结果：严格成功率（95% Wilson CI）、终局结果构成与 SFT 失败转化率" width="100%" />
+  <img src="docs/images/results-overview.png" alt="Final-200 Clean 2×2 主实验结果展示图" width="100%" />
 </p>
 
 ### 实验协议
@@ -159,7 +159,7 @@ tiny-agentic-rl/
 ## 轨迹案例分析
 
 <p align="center">
-  <img src="docs/images/trajectory-2449.png" alt="Final-200 Task #2449 三阶段轨迹对比：Base Qwen3-1.7B、LoRA SFT 与 Online GRPO" width="100%" />
+  <img src="docs/images/trajectory-overview.png" alt="Final-200 Task #2449 三阶段轨迹案例图：Base Qwen3-1.7B、LoRA SFT 与 Online GRPO" width="100%" />
 </p>
 
 上图展示了 Final-200 中 **Task #2449**（需求：小份装炼乳，每包 10–15 g，约 15 包，价格不超过 10 元）在相同环境与 greedy 解码下的单题定性对比：
