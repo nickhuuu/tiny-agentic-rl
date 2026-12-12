@@ -1,0 +1,38 @@
+{
+  "label": "Base Qwen3-1.7B",
+  "task_id": 2449,
+  "adapter": null,
+  "system": "你是购物助手。根据用户需求在模拟商店里找商品。只能用最新页面上的商品和按钮；先核验品类、预算、品牌、功能和规格，选齐规格后才购买，不重复动作。每轮只输出一个工具调用，不输出解释：\n<tool_call>\n{\"name\": \"search_products\", \"arguments\": {\"query\": \"关键词\"}}\n</tool_call>\n工具：search_products(query)，open_product(asin)，select_option(value)，view_description()，view_features()，view_reviews()，view_attributes()，next_page()，prev_page()，back_to_search()，buy_now()，finish_without_purchase(reason=\"no_suitable_product\")。无参用 {}。信息子页要先返回。",
+  "steps": [
+    {
+      "n": 1,
+      "raw": "{\"name\": \"search_products\", \"arguments\": {\"query\": \"小份装炼乳 10-15g 每包 15包\"}}",
+      "terminated": true,
+      "action": null,
+      "parse_error": "expected exactly one tool call and no prose",
+      "rejected": null,
+      "observation": null,
+      "done": false
+    }
+  ],
+  "result": {
+    "reward": -0.65,
+    "reason": "invalid_tool_call",
+    "strict_success": false,
+    "turns": 1
+  },
+  "instruction": "Instruction: 请帮我推荐一款小份装的炼乳，每包10到15g，十五包左右就可以，价格不超过10元，可以在家做面包馒头，还能当甜甜的酱涂抹上去。",
+  "goal_options": [
+    "炼乳13g*15包"
+  ],
+  "model": "models/Qwen3-1.7B",
+  "protocol": {
+    "decoding": "greedy",
+    "seed": 42,
+    "context_tokens": 8192,
+    "observation_tokens": 1024,
+    "turn_tokens": 128,
+    "max_turns": 36
+  },
+  "note": "Final-200 Clean task 2449. Observations are the projected observations the model saw, truncated for display in the figure."
+}

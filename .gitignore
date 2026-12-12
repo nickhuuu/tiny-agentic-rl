@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+.idea/
+.runtime/
+outputs/
+models/
+*.log
+*.bak
+/environments/ShopSimulator/shop_env/data/items_eval_train.json*
+/environments/ShopSimulator/shop_env/search_engine/
+/swanlog/

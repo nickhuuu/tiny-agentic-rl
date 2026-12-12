@@ -1,0 +1,9 @@
+# Optional: versions used by the vendored simulator; use existing packages if present.
+gym==0.24.0
+gym-notices==0.0.8
+Flask==2.2.5
+Werkzeug==2.2.3
+beautifulsoup4==4.12.3
+numpy==1.26.4
+rich==13.7.1
+tqdm>=4.66,<5

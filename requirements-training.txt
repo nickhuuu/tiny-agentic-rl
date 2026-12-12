@@ -1,0 +1,7 @@
+# Install a Windows RTX 5090-compatible CUDA torch build separately first.
+# Versions matching the training interfaces checked for this project.
+trl==1.14.0
+transformers==5.17.0
+datasets==5.0.1
+peft==0.21.0
+swanlab==0.10.5

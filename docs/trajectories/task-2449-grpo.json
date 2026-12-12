@@ -1,0 +1,408 @@
+{
+  "label": "Qwen3-1.7B + SFT + GRPO",
+  "task_id": 2449,
+  "adapter": "outputs/grpo-17b/final",
+  "system": "你是购物助手。根据用户需求在模拟商店里找商品。只能用最新页面上的商品和按钮；先核验品类、预算、品牌、功能和规格，选齐规格后才购买，不重复动作。每轮只输出一个工具调用，不输出解释：\n<tool_call>\n{\"name\": \"search_products\", \"arguments\": {\"query\": \"关键词\"}}\n</tool_call>\n工具：search_products(query)，open_product(asin)，select_option(value)，view_description()，view_features()，view_reviews()，view_attributes()，next_page()，prev_page()，back_to_search()，buy_now()，finish_without_purchase(reason=\"no_suitable_product\")。无参用 {}。信息子页要先返回。",
+  "steps": [
+    {
+      "n": 1,
+      "raw": "<tool_call>\n{\"name\": \"search_products\", \"arguments\": {\"query\": \"小份装炼乳 10-15g 15包\"}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "search_products",
+        "arguments": {
+          "query": "小份装炼乳 10-15g 15包"
+        }
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: search_results\nquery: 小份装炼乳 10-15g 15包\nnormalized_query: 小份装炼乳 10-15g 15包\nPage 1 of 8 (Total results: 150; ranks 1-20)\n格式: rank|asin|price|brand|category|key_attributes|title\n1|595453356365|8.0 to 36.0||||\n2|877881602248|8.0 to 65.0||||\n3|911812761997|9.0 to 17.0||||\n4|809688259924|325.0||||\n5|901038200378|11.0 to 25.0||||\n6|761308674995|24.0 to 46.0||||\n7|668035696277|59.0 to 99.0||||\n8|847614255762|99.0||||\n9|765342249321|9.0 to 58.0||||\n10|906088281617|3.0 to 24.0||||\n11|937481176929|7.0 to 35.0||||\n12|808289164245|32.0 to 96.0||||\n13|648440039390|48.0 to 325.0||||\n14|943152327673|6.0 to 25.0||||\n15|944239473597|6.0 to 24.0||||\n16|597065238221|15.0 to 50.0||||\n17|930619450727|5.0 to 59.0||||\n18|606330991935|3.0 to 7.0||||\n19|936006411316|16.0 to 59.0||||\n20|902923356976|11.0 to 58.0||||\n[TRUNCATED_BY_SHOPPING_PROJECTOR] product_fields_compacted=true\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"next >\", \"595453356365\", \"877881602248\", \"911812761997\", \"809688259924\", \"901038200378\", \"761308674995\", \"668035696277\", \"847614255762\", \"765342249321\", \"906088281617\", \"937481176929\", \"808289164245\", \"648440039390\", \"943152327673\", \"944239473597\", \"597065238221\", \"930619450727\", \"606330991935\", \"936006411316\", \"902923356976\"]",
+      "done": false
+    },
+    {
+      "n": 2,
+      "raw": "<tool_call>\n{\"name\": \"open_product\", \"arguments\": {\"asin\": \"595453356365\"}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "open_product",
+        "arguments": {
+          "asin": "595453356365"
+        }
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 595453356365\ntitle: 展艺炼乳13g*15条装炼奶甜酱面包家用烘焙练乳练奶小包装烘培馒头\nbrand: 汇吃食品专营店\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 8.0 to 36.0\nkey_attributes: 甜酱, 面包, 家用, 小包装, 馒头\nselected_options: {}\navailable_options: {\"颜色分类\": [\"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]",
+      "done": false
+    },
+    {
+      "n": 3,
+      "raw": "<tool_call>\n{\"name\": \"select_option\", \"arguments\": {\"value\": \"炼乳13g*15包\"}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "select_option",
+        "arguments": {
+          "value": "炼乳13g*15包"
+        }
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 595453356365\ntitle: 展艺炼乳13g*15条装炼奶甜酱面包家用烘焙练乳练奶小包装烘培馒头\nbrand: 汇吃食品专营店\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 8.0\nkey_attributes: 甜酱, 面包, 家用, 小包装, 馒头\nselected_options: {\"颜色分类\": \"炼乳13g*15包\"}\navailable_options: {\"颜色分类\": [\"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]",
+      "done": false
+    },
+    {
+      "n": 4,
+      "raw": "<tool_call>\n{\"name\": \"view_description\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "view_description",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: information_subpage\nasin: 595453356365\ntitle: 展艺炼乳13g*15条装炼奶甜酱面包家用烘焙练乳练奶小包装烘培馒头\nbrand: 汇吃食品专营店\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 8.0\nkey_attributes: 甜酱, 面包, 家用, 小包装, 馒头\nselected_options: {\"颜色分类\": \"炼乳13g*15包\"}\navailable_options: {\"颜色分类\": [\"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]}\nsubpage: Description\ncontent: 展艺炼乳13g*15条装炼奶甜酱面包家用烘焙练乳练奶小包装烘培馒头\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\"]",
+      "done": false
+    },
+    {
+      "n": 5,
+      "raw": "<tool_call>\n{\"name\": \"prev_page\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "prev_page",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 595453356365\ntitle: 展艺炼乳13g*15条装炼奶甜酱面包家用烘焙练乳练奶小包装烘培馒头\nbrand: 汇吃食品专营店\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 8.0\nkey_attributes: 甜酱, 面包, 家用, 小包装, 馒头\nselected_options: {\"颜色分类\": \"炼乳13g*15包\"}\navailable_options: {\"颜色分类\": [\"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"炼乳13g*45包\", \"炼乳13g*15包\", \"炼乳13g*30包\", \"炼乳13g*75包\"]",
+      "done": false
+    },
+    {
+      "n": 6,
+      "raw": "<tool_call>\n{\"name\": \"buy_now\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "buy_now",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": null,
+      "done": true,
+      "terminal": {
+        "dimension_scores": {
+          "brand": 0.0,
+          "core_functions": 1.0,
+          "key_options": 1.0,
+          "model": 0.0
+        },
+        "evidence": {
+          "comparator_version": "shopping-comparators-v1",
+          "expected_reward_feature_version": "shopping-reward-features-v1",
+          "preference_scoring": {
+            "active_weight": 0.4,
+            "all_satisfied": true,
+            "dimensions": {
+              "brand": {
+                "active": false,
+                "coverage": 0.0,
+                "passed_count": 0,
+                "required_count": 0,
+                "results": [],
+                "score": 0.0,
+                "verifiable_count": 0
+              },
+              "core_functions": {
+                "active": true,
+                "coverage": 1.0,
+                "passed_count": 5,
+                "required_count": 5,
+                "results": [
+                  {
+                    "actual": [
+                      "甜酱",
+                      "面包",
+                      "家用",
+                      "小包装",
+                      "馒头"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [
+                        {
+                          "source": "attribute",
+                          "value": "甜酱"
+                        }
+                      ],
+                      "missing": [],
+                      "negated": []
+                    },
+                    "passed": true,
+                    "required": [
+                      "甜酱"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "pass",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "甜酱",
+                      "面包",
+                      "家用",
+                      "小包装",
+                      "馒头"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [
+                        {
+                          "source": "attribute",
+                          "value": "面包"
+                        }
+                      ],
+                      "missing": [],
+                      "negated": []
+                    },
+                    "passed": true,
+                    "required": [
+                      "面包"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "pass",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "甜酱",
+                      "面包",
+                      "家用",
+                      "小包装",
+                      "馒头"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [
+                        {
+                          "source": "attribute",
+                          "value": "家用"
+                        }
+                      ],
+                      "missing": [],
+                      "negated": []
+                    },
+                    "passed": true,
+                    "required": [
+                      "家用"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "pass",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "甜酱",
+                      "面包",
+                      "家用",
+                      "小包装",
+                      "馒头"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [
+                        {
+                          "source": "attribute",
+                          "value": "小包装"
+                        }
+                      ],
+                      "missing": [],
+                      "negated": []
+                    },
+                    "passed": true,
+                    "required": [
+                      "小包装"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "pass",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "甜酱",
+                      "面包",
+                      "家用",
+                      "小包装",
+                      "馒头"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [
+                        {
+                          "source": "attribute",
+                          "value": "馒头"
+                        }
+                      ],
+                      "missing": [],
+                      "negated": []
+                    },
+                    "passed": true,
+                    "required": [
+                      "馒头"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "pass",
+                    "verifiable": true
+                  }
+                ],
+                "score": 1.0,
+                "verifiable_count": 5
+              },
+              "key_options": {
+                "active": true,
+                "coverage": 1.0,
+                "passed_count": 1,
+                "required_count": 1,
+                "results": [
+                  {
+                    "actual": {
+                      "颜色分类": "炼乳13g*15包"
+                    },
+                    "comparator": "option_key_value_v1",
+                    "evidence": {
+                      "axis_version": "option-axis-v1",
+                      "matched": [
+                        {
+                          "axis": "color",
+                          "source_axis": "颜色分类",
+                          "value": "炼乳13g*15包"
+                        }
+                      ],
+                      "missing_axes": [],
+                      "unavailable_values": [],
+                      "wrong_values": []
+                    },
+                    "passed": true,
+                    "required": {
+                      "color": {
+                        "source": "instruction.instruction_options",
+                        "source_axis": "颜色分类",
+                        "value": "炼乳13g*15包"
+                      }
+                    },
+                    "source_field": "customization_options",
+                    "status": "pass",
+                    "verifiable": true
+                  }
+                ],
+                "score": 1.0,
+                "verifiable_count": 1
+              },
+              "model": {
+                "active": false,
+                "coverage": 0.0,
+                "passed_count": 0,
+                "required_count": 0,
+                "results": [],
+                "score": 0.0,
+                "verifiable_count": 0
+              }
+            },
+            "evidence_coverage": 1.0,
+            "match_score": 1.0,
+            "weights": {
+              "brand": 0.35,
+              "core_functions": 0.25,
+              "key_options": 0.15,
+              "model": 0.25
+            }
+          },
+          "price_resolution": {
+            "evidence": {
+              "effective_price_axis": "color"
+            },
+            "method": "unique_effective_price_axis",
+            "price": 8.0,
+            "status": "pass",
+            "version": "variant-price-v1"
+          },
+          "reward_feature_version": "shopping-reward-features-v1",
+          "variant_price_version": "variant-price-v1"
+        },
+        "evidence_coverage": 1.0,
+        "hard_gates": {
+          "budget": {
+            "actual": 8.0,
+            "comparator": "variant_price_budget_v1",
+            "evidence": {
+              "evidence": {
+                "effective_price_axis": "color"
+              },
+              "method": "unique_effective_price_axis",
+              "price": 8.0,
+              "status": "pass",
+              "version": "variant-price-v1"
+            },
+            "passed": true,
+            "required": 10.0,
+            "source_field": "variant_price",
+            "status": "pass",
+            "verifiable": true
+          },
+          "category": {
+            "actual": "粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳",
+            "comparator": "category_leaf_ancestor_chain",
+            "evidence": {
+              "comparisons": [
+                {
+                  "ancestor_match": true,
+                  "leaf_match": true,
+                  "required": [
+                    "粮油调味/速食/干货/烘焙",
+                    "烘焙原料/辅料/食品添加剂",
+                    "烘培原料",
+                    "奶精炼乳"
+                  ]
+                }
+              ]
+            },
+            "passed": true,
+            "required": [
+              "粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳"
+            ],
+            "source_field": "category",
+            "status": "pass",
+            "verifiable": true
+          }
+        },
+        "purchase_success": true,
+        "reward": 1.0,
+        "reward_type": "gold_purchase",
+        "reward_valid": true,
+        "reward_version": "shopsimulator-reward-v3",
+        "sampling_invalid": false,
+        "target_asin_match": true,
+        "terminal_utility": 1.0,
+        "termination_reason": "gold_purchase",
+        "weighted_score": 1.0
+      }
+    }
+  ],
+  "result": {
+    "reward": 1.0,
+    "reason": "gold_purchase",
+    "strict_success": true,
+    "turns": 6
+  },
+  "instruction": "Instruction: 请帮我推荐一款小份装的炼乳，每包10到15g，十五包左右就可以，价格不超过10元，可以在家做面包馒头，还能当甜甜的酱涂抹上去。",
+  "goal_options": [
+    "炼乳13g*15包"
+  ],
+  "model": "models/Qwen3-1.7B",
+  "protocol": {
+    "decoding": "greedy",
+    "seed": 42,
+    "context_tokens": 8192,
+    "observation_tokens": 1024,
+    "turn_tokens": 128,
+    "max_turns": 36
+  },
+  "note": "Final-200 Clean task 2449. Observations are the projected observations the model saw, truncated for display in the figure."
+}

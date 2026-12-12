@@ -1,0 +1,234 @@
+{
+  "benchmark": "Final-200 Clean",
+  "split": "evaluation/tasks",
+  "tasks": 200,
+  "protocol": {
+    "decoding": "greedy",
+    "seed": 42,
+    "context_tokens": 8192,
+    "observation_tokens": 1024,
+    "turn_tokens": 128,
+    "max_turns": 36,
+    "strict_success": "terminal reason == gold_purchase and reward_valid == true"
+  },
+  "configs": [
+    {
+      "name": "0.6B SFT",
+      "strict_successes": 68,
+      "tasks": 200,
+      "strict_rate": 0.34,
+      "wilson95": [
+        0.2779143922159556,
+        0.4081163296779072
+      ],
+      "mean_reward": 0.002131102144383405,
+      "reasons": {
+        "partial_alternative_purchase": 55,
+        "gold_purchase": 68,
+        "wrong_purchase": 72,
+        "reward_unverifiable": 4,
+        "repeat_loop": 1
+      },
+      "turns": {
+        "success_mean": 7.955882352941177,
+        "success_median": 8.0,
+        "fail_mean": 8.068181818181818,
+        "finished_within_6": 7,
+        "hit_max_turns": 0
+      },
+      "color": "#9ecae1"
+    },
+    {
+      "name": "0.6B GRPO",
+      "strict_successes": 78,
+      "tasks": 200,
+      "strict_rate": 0.39,
+      "wilson95": [
+        0.32508229719491394,
+        0.45906382410711677
+      ],
+      "mean_reward": 0.1269216527396215,
+      "reasons": {
+        "partial_alternative_purchase": 60,
+        "gold_purchase": 78,
+        "reward_unverifiable": 4,
+        "wrong_purchase": 56,
+        "unterminated_tool_call": 1,
+        "rollout_context_limit": 1
+      },
+      "turns": {
+        "success_mean": 7.115384615384615,
+        "success_median": 8.0,
+        "fail_mean": 7.286885245901639,
+        "finished_within_6": 68,
+        "hit_max_turns": 0
+      },
+      "color": "#3182bd"
+    },
+    {
+      "name": "1.7B SFT",
+      "strict_successes": 80,
+      "tasks": 200,
+      "strict_rate": 0.4,
+      "wilson95": [
+        0.3346046396837895,
+        0.46916456149987484
+      ],
+      "mean_reward": 0.10395582360347987,
+      "reasons": {
+        "gold_purchase": 80,
+        "wrong_purchase": 62,
+        "partial_alternative_purchase": 54,
+        "reward_unverifiable": 3,
+        "repeat_loop": 1
+      },
+      "turns": {
+        "success_mean": 7.7125,
+        "success_median": 8.0,
+        "fail_mean": 7.9,
+        "finished_within_6": 20,
+        "hit_max_turns": 0
+      },
+      "color": "#fdae6b"
+    },
+    {
+      "name": "1.7B GRPO",
+      "strict_successes": 97,
+      "tasks": 200,
+      "strict_rate": 0.485,
+      "wilson95": [
+        0.4166726249238525,
+        0.5538927552536972
+      ],
+      "mean_reward": 0.2468161076770452,
+      "reasons": {
+        "gold_purchase": 97,
+        "wrong_purchase": 52,
+        "partial_alternative_purchase": 47,
+        "reward_unverifiable": 4
+      },
+      "turns": {
+        "success_mean": 7.041237113402062,
+        "success_median": 7,
+        "fail_mean": 7.223300970873787,
+        "finished_within_6": 83,
+        "hit_max_turns": 0
+      },
+      "color": "#e6550d"
+    }
+  ],
+  "paired": [
+    {
+      "a": "0.6B SFT",
+      "b": "0.6B GRPO",
+      "b_only": 18,
+      "a_only": 8,
+      "strict_delta": 10,
+      "mcnemar_exact_p": 0.07551869750022888,
+      "mean_reward_delta": 0.1247905505952381,
+      "mean_reward_delta_ci95": [
+        0.039299045138888884,
+        0.21335429067460318
+      ]
+    },
+    {
+      "a": "1.7B SFT",
+      "b": "1.7B GRPO",
+      "b_only": 24,
+      "a_only": 7,
+      "strict_delta": 17,
+      "mcnemar_exact_p": 0.003326892852783203,
+      "mean_reward_delta": 0.14286028407356532,
+      "mean_reward_delta_ci95": [
+        0.05682300538003664,
+        0.22873276098901102
+      ]
+    },
+    {
+      "a": "0.6B SFT",
+      "b": "1.7B SFT",
+      "b_only": 31,
+      "a_only": 19,
+      "strict_delta": 12,
+      "mcnemar_exact_p": 0.11892045255943628,
+      "mean_reward_delta": 0.10182472145909646,
+      "mean_reward_delta_ci95": [
+        -0.006439918154761906,
+        0.21249739583333332
+      ]
+    },
+    {
+      "a": "0.6B GRPO",
+      "b": "1.7B SFT",
+      "b_only": 24,
+      "a_only": 22,
+      "strict_delta": 2,
+      "mcnemar_exact_p": 0.8829959121223965,
+      "mean_reward_delta": -0.022965829136141633,
+      "mean_reward_delta_ci95": [
+        -0.12775406746031748,
+        0.08378652701465203
+      ]
+    },
+    {
+      "a": "0.6B GRPO",
+      "b": "1.7B GRPO",
+      "b_only": 34,
+      "a_only": 15,
+      "strict_delta": 19,
+      "mcnemar_exact_p": 0.009399241523873059,
+      "mean_reward_delta": 0.11989445493742369,
+      "mean_reward_delta_ci95": [
+        0.010421465773809525,
+        0.2307073250534188
+      ]
+    },
+    {
+      "a": "0.6B SFT",
+      "b": "1.7B GRPO",
+      "b_only": 40,
+      "a_only": 11,
+      "strict_delta": 29,
+      "mcnemar_exact_p": 5.703811637403078e-05,
+      "mean_reward_delta": 0.2446850055326618,
+      "mean_reward_delta_ci95": [
+        0.1403145032051282,
+        0.3518928886217949
+      ]
+    }
+  ],
+  "rescue": {
+    "0.6B": {
+      "wrong_purchase": {
+        "failed": 72,
+        "rescued": 11,
+        "rate": 0.1527777777777778
+      },
+      "partial_alternative": {
+        "failed": 55,
+        "rescued": 6,
+        "rate": 0.10909090909090909
+      }
+    },
+    "1.7B": {
+      "wrong_purchase": {
+        "failed": 62,
+        "rescued": 11,
+        "rate": 0.1774193548387097
+      },
+      "partial_alternative": {
+        "failed": 54,
+        "rescued": 12,
+        "rate": 0.2222222222222222
+      }
+    }
+  },
+  "difficulty_strata": {
+    "solved_by_0_of_4": 83,
+    "solved_by_1_of_4": 18,
+    "solved_by_2_of_4": 37,
+    "solved_by_3_of_4": 17,
+    "solved_by_4_of_4": 45,
+    "union_solvable": 117
+  }
+}

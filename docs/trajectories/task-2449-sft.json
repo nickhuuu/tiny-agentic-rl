@@ -1,0 +1,414 @@
+{
+  "label": "Qwen3-1.7B + SFT",
+  "task_id": 2449,
+  "adapter": "outputs/sft-17b/final",
+  "system": "你是购物助手。根据用户需求在模拟商店里找商品。只能用最新页面上的商品和按钮；先核验品类、预算、品牌、功能和规格，选齐规格后才购买，不重复动作。每轮只输出一个工具调用，不输出解释：\n<tool_call>\n{\"name\": \"search_products\", \"arguments\": {\"query\": \"关键词\"}}\n</tool_call>\n工具：search_products(query)，open_product(asin)，select_option(value)，view_description()，view_features()，view_reviews()，view_attributes()，next_page()，prev_page()，back_to_search()，buy_now()，finish_without_purchase(reason=\"no_suitable_product\")。无参用 {}。信息子页要先返回。",
+  "steps": [
+    {
+      "n": 1,
+      "raw": "<tool_call>\n{\"name\": \"search_products\", \"arguments\": {\"query\": \"炼乳 小份装\"}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "search_products",
+        "arguments": {
+          "query": "炼乳 小份装"
+        }
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: search_results\nquery: 炼乳 小份装\nnormalized_query: 炼乳 小份装\nPage 1 of 6 (Total results: 117; ranks 1-20)\n格式: rank|asin|price|brand|category|key_attributes|title\n1|676482315993|1440.0|…|…|…|…\n2|563404214673|412.0|…|…|…|…\n3|615021745598|15.0|…|…|…|…\n4|696820233134|11.0|…|…|…|…\n5|709275799292|21.0|…|…|…|…\n6|631444362876|14.0|…|…|…|…\n7|932557372901|39.0|…|…|…|…\n8|669792886280|35.0 to 52.0|…|…|…|…\n9|899967491957|28.0 to 308.0|…|…|…|…\n10|911812761997|9.0 to 17.0|…|…|…|…\n11|936429710736|19.0 to 59.0|…|…|…|…\n12|943152327673|6.0 to 25.0|…|…|…|…\n13|607411290986|450.0|…|…|…|…\n14|925906871865|49.0|…|…|…|…\n15|814258151113|16.0 to 598.0|…|…|…|…\n16|944239473597|6.0 to 24.0|…|…|…|…\n17|917940795933|16.0 to 71.0|…|…|…|…\n18|582941013676|89.0|…|…|…|…\n19|683436048059|162.0 to 486.0|…|…|…|…\n20|920074604028|18.0 to 35.0|…|…|…|…\n[TRUNCATED_BY_SHOPPING_PROJECTOR] product_fields_compacted=true\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"next >\", \"676482315993\", \"563404214673\", \"615021745598\", \"696820233134\", \"709275799292\", \"631444362876\", \"932557372901\", \"669792886280\", \"899967491957\", \"911812761997\", \"936429710736\", \"943152327673\", \"607411290986\", \"925906871865\", \"814258151113\", \"944239473597\", \"917940795933\", \"582941013676\", \"683436048059\", \"920074604028\"]",
+      "done": false
+    },
+    {
+      "n": 2,
+      "raw": "<tool_call>\n{\"name\": \"open_product\", \"arguments\": {\"asin\": \"615021745598\"}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "open_product",
+        "arguments": {
+          "asin": "615021745598"
+        }
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 615021745598\ntitle: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\nbrand: 八哥烘焙派对用品\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 15.0\nkey_attributes: 炼奶, 葡式, 蛋挞液, 甜点, 奶茶\nselected_options: {}\navailable_options: {\"规格描述\": [\"350克\"], \"颜色分类\": [\"雀巢牌鹰唛炼乳350克原装\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"350克\", \"雀巢牌鹰唛炼乳350克原装\"]",
+      "done": false
+    },
+    {
+      "n": 3,
+      "raw": "<tool_call>\n{\"name\": \"select_option\", \"arguments\": {\"value\": \"雀巢牌鹰唛炼乳350克原装\"}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "select_option",
+        "arguments": {
+          "value": "雀巢牌鹰唛炼乳350克原装"
+        }
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 615021745598\ntitle: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\nbrand: 八哥烘焙派对用品\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 15.0\nkey_attributes: 炼奶, 葡式, 蛋挞液, 甜点, 奶茶\nselected_options: {\"颜色分类\": \"雀巢牌鹰唛炼乳350克原装\"}\navailable_options: {\"规格描述\": [\"350克\"], \"颜色分类\": [\"雀巢牌鹰唛炼乳350克原装\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"350克\", \"雀巢牌鹰唛炼乳350克原装\"]",
+      "done": false
+    },
+    {
+      "n": 4,
+      "raw": "<tool_call>\n{\"name\": \"view_features\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "view_features",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: information_subpage\nasin: 615021745598\ntitle: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\nbrand: 八哥烘焙派对用品\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 15.0\nkey_attributes: 炼奶, 葡式, 蛋挞液, 甜点, 奶茶\nselected_options: {\"颜色分类\": \"雀巢牌鹰唛炼乳350克原装\"}\navailable_options: {\"规格描述\": [\"350克\"], \"颜色分类\": [\"雀巢牌鹰唛炼乳350克原装\"]}\nsubpage: Features\ncontent: ['']\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\"]",
+      "done": false
+    },
+    {
+      "n": 5,
+      "raw": "<tool_call>\n{\"name\": \"prev_page\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "prev_page",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 615021745598\ntitle: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\nbrand: 八哥烘焙派对用品\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 15.0\nkey_attributes: 炼奶, 葡式, 蛋挞液, 甜点, 奶茶\nselected_options: {\"颜色分类\": \"雀巢牌鹰唛炼乳350克原装\"}\navailable_options: {\"规格描述\": [\"350克\"], \"颜色分类\": [\"雀巢牌鹰唛炼乳350克原装\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"350克\", \"雀巢牌鹰唛炼乳350克原装\"]",
+      "done": false
+    },
+    {
+      "n": 6,
+      "raw": "<tool_call>\n{\"name\": \"view_description\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "view_description",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: information_subpage\nasin: 615021745598\ntitle: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\nbrand: 八哥烘焙派对用品\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 15.0\nkey_attributes: 炼奶, 葡式, 蛋挞液, 甜点, 奶茶\nselected_options: {\"颜色分类\": \"雀巢牌鹰唛炼乳350克原装\"}\navailable_options: {\"规格描述\": [\"350克\"], \"颜色分类\": [\"雀巢牌鹰唛炼乳350克原装\"]}\nsubpage: Description\ncontent: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\"]",
+      "done": false
+    },
+    {
+      "n": 7,
+      "raw": "<tool_call>\n{\"name\": \"prev_page\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "prev_page",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": "[SHOPPING_OBSERVATION_V2]\npage_type: product_detail\nasin: 615021745598\ntitle: 烘焙原料 雀巢鹰麦炼乳 鹰唛炼奶 葡式蛋挞液 甜点奶茶350克原装\nbrand: 八哥烘焙派对用品\ncategory: 粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳\nprice: 15.0\nkey_attributes: 炼奶, 葡式, 蛋挞液, 甜点, 奶茶\nselected_options: {\"颜色分类\": \"雀巢牌鹰唛炼乳350克原装\"}\navailable_options: {\"规格描述\": [\"350克\"], \"颜色分类\": [\"雀巢牌鹰唛炼乳350克原装\"]}\n\n搜索功能是否可用: False\n可点击的按钮: [\"back to search\", \"< prev\", \"description\", \"features\", \"reviews\", \"buy now\", \"350克\", \"雀巢牌鹰唛炼乳350克原装\"]",
+      "done": false
+    },
+    {
+      "n": 8,
+      "raw": "<tool_call>\n{\"name\": \"buy_now\", \"arguments\": {}}\n</tool_call>",
+      "terminated": true,
+      "action": {
+        "name": "buy_now",
+        "arguments": {}
+      },
+      "parse_error": null,
+      "rejected": null,
+      "observation": null,
+      "done": true,
+      "terminal": {
+        "dimension_scores": {
+          "brand": 0.0,
+          "core_functions": 0.0,
+          "key_options": 0.0,
+          "model": 0.0
+        },
+        "evidence": {
+          "comparator_version": "shopping-comparators-v1",
+          "expected_reward_feature_version": "shopping-reward-features-v1",
+          "preference_scoring": {
+            "active_weight": 0.4,
+            "all_satisfied": false,
+            "dimensions": {
+              "brand": {
+                "active": false,
+                "coverage": 0.0,
+                "passed_count": 0,
+                "required_count": 0,
+                "results": [],
+                "score": 0.0,
+                "verifiable_count": 0
+              },
+              "core_functions": {
+                "active": true,
+                "coverage": 1.0,
+                "passed_count": 0,
+                "required_count": 5,
+                "results": [
+                  {
+                    "actual": [
+                      "炼奶",
+                      "葡式",
+                      "蛋挞液",
+                      "甜点",
+                      "奶茶"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [],
+                      "missing": [
+                        "甜酱"
+                      ],
+                      "negated": []
+                    },
+                    "passed": false,
+                    "required": [
+                      "甜酱"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "fail",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "炼奶",
+                      "葡式",
+                      "蛋挞液",
+                      "甜点",
+                      "奶茶"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [],
+                      "missing": [
+                        "面包"
+                      ],
+                      "negated": []
+                    },
+                    "passed": false,
+                    "required": [
+                      "面包"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "fail",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "炼奶",
+                      "葡式",
+                      "蛋挞液",
+                      "甜点",
+                      "奶茶"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [],
+                      "missing": [
+                        "家用"
+                      ],
+                      "negated": []
+                    },
+                    "passed": false,
+                    "required": [
+                      "家用"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "fail",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "炼奶",
+                      "葡式",
+                      "蛋挞液",
+                      "甜点",
+                      "奶茶"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [],
+                      "missing": [
+                        "小包装"
+                      ],
+                      "negated": []
+                    },
+                    "passed": false,
+                    "required": [
+                      "小包装"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "fail",
+                    "verifiable": true
+                  },
+                  {
+                    "actual": [
+                      "炼奶",
+                      "葡式",
+                      "蛋挞液",
+                      "甜点",
+                      "奶茶"
+                    ],
+                    "comparator": "structured_attribute_with_polarity_fallback",
+                    "evidence": {
+                      "matched": [],
+                      "missing": [
+                        "馒头"
+                      ],
+                      "negated": []
+                    },
+                    "passed": false,
+                    "required": [
+                      "馒头"
+                    ],
+                    "source_field": "attribute|description",
+                    "status": "fail",
+                    "verifiable": true
+                  }
+                ],
+                "score": 0.0,
+                "verifiable_count": 5
+              },
+              "key_options": {
+                "active": true,
+                "coverage": 1.0,
+                "passed_count": 0,
+                "required_count": 1,
+                "results": [
+                  {
+                    "actual": {
+                      "颜色分类": "雀巢牌鹰唛炼乳350克原装"
+                    },
+                    "comparator": "option_key_value_v1",
+                    "evidence": {
+                      "axis_version": "option-axis-v1",
+                      "matched": [],
+                      "missing_axes": [],
+                      "unavailable_values": [
+                        {
+                          "axis": "color",
+                          "value": "炼乳13g*15包"
+                        }
+                      ],
+                      "wrong_values": []
+                    },
+                    "passed": false,
+                    "required": {
+                      "color": {
+                        "source": "instruction.instruction_options",
+                        "source_axis": "颜色分类",
+                        "value": "炼乳13g*15包"
+                      }
+                    },
+                    "source_field": "customization_options",
+                    "status": "fail",
+                    "verifiable": true
+                  }
+                ],
+                "score": 0.0,
+                "verifiable_count": 1
+              },
+              "model": {
+                "active": false,
+                "coverage": 0.0,
+                "passed_count": 0,
+                "required_count": 0,
+                "results": [],
+                "score": 0.0,
+                "verifiable_count": 0
+              }
+            },
+            "evidence_coverage": 1.0,
+            "match_score": 0.0,
+            "weights": {
+              "brand": 0.35,
+              "core_functions": 0.25,
+              "key_options": 0.15,
+              "model": 0.25
+            }
+          },
+          "price_resolution": {
+            "evidence": {},
+            "method": "constant_option_price",
+            "price": 15.0,
+            "status": "pass",
+            "version": "variant-price-v1"
+          },
+          "reward_feature_version": "shopping-reward-features-v1",
+          "variant_price_version": "variant-price-v1"
+        },
+        "evidence_coverage": 1.0,
+        "hard_gates": {
+          "budget": {
+            "actual": 15.0,
+            "comparator": "variant_price_budget_v1",
+            "evidence": {
+              "evidence": {},
+              "method": "constant_option_price",
+              "price": 15.0,
+              "status": "pass",
+              "version": "variant-price-v1"
+            },
+            "passed": false,
+            "required": 10.0,
+            "source_field": "variant_price",
+            "status": "fail",
+            "verifiable": true
+          },
+          "category": {
+            "actual": "粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳",
+            "comparator": "category_leaf_ancestor_chain",
+            "evidence": {
+              "comparisons": [
+                {
+                  "ancestor_match": true,
+                  "leaf_match": true,
+                  "required": [
+                    "粮油调味/速食/干货/烘焙",
+                    "烘焙原料/辅料/食品添加剂",
+                    "烘培原料",
+                    "奶精炼乳"
+                  ]
+                }
+              ]
+            },
+            "passed": true,
+            "required": [
+              "粮油调味/速食/干货/烘焙›烘焙原料/辅料/食品添加剂›烘培原料›奶精炼乳"
+            ],
+            "source_field": "category",
+            "status": "pass",
+            "verifiable": true
+          }
+        },
+        "purchase_success": false,
+        "reward": -0.85,
+        "reward_type": "wrong_purchase",
+        "reward_valid": true,
+        "reward_version": "shopsimulator-reward-v3",
+        "sampling_invalid": false,
+        "target_asin_match": false,
+        "terminal_utility": -0.85,
+        "termination_reason": "wrong_purchase",
+        "weighted_score": 0.0
+      }
+    }
+  ],
+  "result": {
+    "reward": -0.85,
+    "reason": "wrong_purchase",
+    "strict_success": false,
+    "turns": 8
+  },
+  "instruction": "Instruction: 请帮我推荐一款小份装的炼乳，每包10到15g，十五包左右就可以，价格不超过10元，可以在家做面包馒头，还能当甜甜的酱涂抹上去。",
+  "goal_options": [
+    "炼乳13g*15包"
+  ],
+  "model": "models/Qwen3-1.7B",
+  "protocol": {
+    "decoding": "greedy",
+    "seed": 42,
+    "context_tokens": 8192,
+    "observation_tokens": 1024,
+    "turn_tokens": 128,
+    "max_turns": 36
+  },
+  "note": "Final-200 Clean task 2449. Observations are the projected observations the model saw, truncated for display in the figure."
+}

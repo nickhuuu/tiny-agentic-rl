@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiny-agentic-rl"
+version = "0.2.0"
+requires-python = ">=3.11"
+readme = "README.md"
+description = "Single-GPU Agentic RL for small language models (LoRA SFT -> Online Multi-Turn GRPO)"
+license = { text = "MIT" }
+authors = [{ name = "nickhuuu" }]
+keywords = ["agentic-rl", "grpo", "reinforcement-learning", "llm-agent", "trl", "lora", "qwen3", "single-gpu"]
+
+[project.urls]
+Homepage = "https://github.com/nickhuuu/tiny-agentic-rl"
+Repository = "https://github.com/nickhuuu/tiny-agentic-rl"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
