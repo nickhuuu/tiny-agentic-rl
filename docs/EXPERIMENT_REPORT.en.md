@@ -1,6 +1,6 @@
 # Experiment Report & Engineering Postmortem
 
-**English** · [中文](EXPERIMENT_REPORT.md) · [Back to README](../README.en.md)
+**English** · [中文](EXPERIMENT_REPORT.md) · [Back to README](../README.md)
 
 This report documents the 2×2 experimental design, full paired statistical tests, failure-mode and slice analyses, training dynamics, and single-GPU Windows operational findings for **Tiny Agentic RL** on Final-200 Clean.
 

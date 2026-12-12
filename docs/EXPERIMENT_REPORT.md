@@ -1,6 +1,6 @@
 # 实验分析与工程复盘报告
 
-[English](EXPERIMENT_REPORT.en.md) · **中文** · [返回 README](../README.md)
+[English](EXPERIMENT_REPORT.en.md) · **中文** · [返回 README](../README.zh-CN.md)
 
 本文档汇总 **Tiny Agentic RL** 在 Final-200 Clean 基准上的 2×2 控制变量实验细节、完整配对统计检验、失败类型与任务切片分析、训练动态记录以及单卡 Windows 工程排障日志。
 

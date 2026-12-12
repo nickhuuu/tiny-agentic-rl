@@ -1,58 +1,58 @@
 <div align="center">
 
 <p align="center">
-  <img src="docs/images/banner.png" alt="Tiny Agentic RL — 单卡 RTX 5090 小参数模型长程 Agentic RL 品牌头图" width="100%" />
+  <img src="docs/images/banner.png" alt="Tiny Agentic RL — Single-GPU Long-Horizon Agentic RL on RTX 5090" width="100%" />
 </p>
 
-**单卡 32 GB GPU 上的小参数模型长程 Agentic RL：LoRA SFT 与在线多轮 GRPO**
+**Single-GPU Long-Horizon Agentic RL for Small Language Models: LoRA SFT and Online Multi-Turn GRPO**
 
-[English](README.en.md) · **中文**
+**English** · [中文](README.zh-CN.md)
 
 [![OS](https://img.shields.io/badge/OS-Windows%2010%2F11-1e293b?style=flat-square&labelColor=0f172a)](README.md)
 [![Hardware](https://img.shields.io/badge/GPU-Single%20RTX%205090%2032GB-0f766e?style=flat-square&labelColor=0f172a)](README.md)
-[![Post-Training](https://img.shields.io/badge/Method-LoRA%20SFT%20%E2%86%92%20Online%20GRPO-4f46e5?style=flat-square&labelColor=0f172a)](#系统架构)
-[![Models](https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square&labelColor=0f172a)](#实验结果)
-[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean-334155?style=flat-square&labelColor=0f172a)](#实验结果)
+[![Post-Training](https://img.shields.io/badge/Method-LoRA%20SFT%20%E2%86%92%20Online%20GRPO-4f46e5?style=flat-square&labelColor=0f172a)](#architecture)
+[![Models](https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square&labelColor=0f172a)](#experimental-results)
+[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean-334155?style=flat-square&labelColor=0f172a)](#experimental-results)
 [![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square&labelColor=0f172a)](LICENSE)
 
-[概述](#概述) · [核心特性](#核心特性) · [系统架构](#系统架构) · [实验结果](#实验结果) · [轨迹案例分析](#轨迹案例分析) · [快速开始](#快速开始) · [可复现性](#可复现性) · [局限性与后续工作](#局限性与后续工作) · [实验报告](docs/EXPERIMENT_REPORT.md)
+[Overview](#overview) · [Highlights](#highlights) · [Architecture](#architecture) · [Experimental Results](#experimental-results) · [Trajectory Analysis](#trajectory-analysis) · [Quick Start](#quick-start) · [Reproducibility](#reproducibility) · [Limitations & Future Work](#limitations--future-work) · [Report](docs/EXPERIMENT_REPORT.en.md)
 
 </div>
 
 ---
 
-## 概述
+## Overview
 
-**Tiny Agentic RL** 是一个面向小参数语言模型（`Qwen3-0.6B` / `Qwen3-1.7B`）的单卡长程多轮强化学习后训练与评测代码库。项目在单张 32 GB 消费级 GPU（Windows 10/11 + RTX 5090）上实现完整的 **LoRA SFT → 在线多轮 GRPO** 训练闭环，并在内置的交互式电商环境 **ShopSimulator v2.1**（Reward v3）及冻结评测集 **Final-200 Clean** 上开展 2×2 控制变量配对实验。
+**Tiny Agentic RL** is a single-GPU post-training and evaluation codebase for long-horizon, multi-turn tool-use agents based on small language models (`Qwen3-0.6B` and `Qwen3-1.7B`). It implements a complete **LoRA SFT → Online Multi-Turn GRPO** loop on a single 32 GB consumer GPU (Windows 10/11 + RTX 5090), evaluated via a controlled 2×2 paired study on the frozen **Final-200 Clean** e-commerce benchmark inside **ShopSimulator v2.1** (Reward v3).
 
-项目聚焦两个核心研究与工程问题：
+The repository addresses two core research and systems questions:
 
-1. **小模型上的后训练收益**：在 SFT 建立多轮工具调用协议后，在线多轮 GRPO 在 0.6B 与 1.7B 模型上的策略改进幅度与行为变化特征。
-2. **单卡轻量化系统实现**：在不依赖 WSL、vLLM、Ray、bitsandbytes 或权重合并的前提下，以极简组件实现进程内多轮采样、环境观察掩码与确定性终局奖励评测。
-
----
-
-## 核心特性
-
-- **单卡轻量化 Agentic RL 训练栈**：基于 `Transformers`、`PEFT`（LoRA `r=8, alpha=16`，作用于 `q_proj/k_proj/v_proj/o_proj`）与 `TRL GRPOTrainer`，结合 BF16、SDPA 与非重入梯度检查点，在单进程单卡 32 GB 显存下完成 8,192 上下文多轮训练，评测阶段直接挂载 LoRA Adapter。
-- **动作级掩码与滑窗分块 SFT**：[data.py](src/shopping_grpo/data.py) 仅对教师工具调用及 `<|im_end|>` 结束符计算交叉熵损失，环境观察与提示词统一置为 `-100`；轨迹超出上下文窗口时按滑窗切分，仅保留前一组 `(action, observation)` 作为掩码上下文，避免重复监督。
-- **在线多轮 GRPO Rollout 与 `env_mask` 对齐**：[rollout.py](src/shopping_grpo/rollout.py) 通过 TRL `rollout_func` 接口执行纯 on-policy 串行多轮采样（`do_sample=True, top_k=0, top_p=1.0`），跨轮次保留原始采样 token ID 而不重新分词，并以 `env_mask`（模型动作 `1`、环境反馈 `0`）确保策略梯度仅作用于模型生成 token。
-- **进程内免端口交互环境**：[simulator.py](src/shopping_grpo/simulator.py) 通过 Flask `test_client` 在训练进程内直接调用嵌入式 ShopSimulator v2.1，基于本地 SQLite 多字段 BM25 索引检索商品，无需独立 HTTP 服务与端口管理。
-- **确定性终局奖励与异常隔离**：采用 ShopSimulator Reward v3 确定性终局效用（无需 LLM Judge），严格成功要求同时满足 `reward_type == "gold_purchase"`、`reward_valid == True` 与 `purchase_success == True`；策略级违规（格式错误、未闭合调用、连续 3 次动作守卫拦截）给予确定性负奖励，基础设施协议异常则直接抛出 `ShopProtocolError`。
-- **防泄露切分与配对统计评测**：[data.py](src/shopping_grpo/data.py) 中的 `audit_splits()` 强制校验 5 个数据切分间 `task_id` 零重叠；评测报告逐题精确 McNemar 检验、Wilson 95% 置信区间与 20,000 次 Bootstrap 95% 置信区间。
+1. **Post-training behavior of small models**: Quantifying how online multi-turn GRPO changes task completion, failure modes, and trajectory length after LoRA SFT establishes tool-call formatting on 0.6B and 1.7B models.
+2. **Minimal single-GPU RL infrastructure**: Running 8,192-token multi-turn rollouts, token-level observation masking, and deterministic terminal reward verification without WSL, vLLM, Ray, bitsandbytes, or checkpoint weight merging.
 
 ---
 
-## 系统架构
+## Highlights
 
-### 端到端数据与训练闭环
+- **Minimal single-GPU Agentic RL stack**: Built on `Transformers`, `PEFT` (LoRA `r=8, alpha=16` on `q_proj/k_proj/v_proj/o_proj`), and `TRL GRPOTrainer` with BF16, SDPA, and non-reentrant gradient checkpointing. Both training and evaluation operate directly on LoRA adapters in a single process on 32 GB VRAM.
+- **Action-only masked, chunked SFT**: [data.py](src/shopping_grpo/data.py) supervises only teacher tool calls and `<|im_end|>` EOS tokens while masking prompts and tool observations with `-100`. Long trajectories split into sliding windows carrying only the preceding `(action, observation)` pair as masked context so every action is supervised exactly once.
+- **On-policy multi-turn GRPO rollout with `env_mask`**: [rollout.py](src/shopping_grpo/rollout.py) implements TRL's `rollout_func` for serial on-policy sampling (`do_sample=True, top_k=0, top_p=1.0`), preserving exact sampled token IDs across turns without re-tokenization and aligning `env_mask` (`1` for policy tokens, `0` for environment observations).
+- **In-process, zero-port interactive environment**: [simulator.py](src/shopping_grpo/simulator.py) runs embedded ShopSimulator v2.1 through a Flask `test_client` inside the training process, backed by a local SQLite multi-field BM25 index—eliminating standalone HTTP servers and port management.
+- **Deterministic verifiable rewards & fault isolation**: ShopSimulator Reward v3 provides deterministic terminal utility without an LLM judge. Strict success requires `reward_type == "gold_purchase"`, `reward_valid == True`, and `purchase_success == True`. Policy violations (malformed JSON, unterminated calls, 3 consecutive action-guard rejections) receive fixed negative rewards, whereas infrastructure mismatches raise `ShopProtocolError`.
+- **Leakage-free splits & paired statistical reporting**: `audit_splits()` verifies zero `task_id` overlap across all five splits. Evaluation reports exact paired McNemar tests, Wilson 95% CIs, and 20,000-sample bootstrap 95% CIs.
+
+---
+
+## Architecture
+
+### End-to-End Closed Loop
 
 <p align="center">
-  <img src="docs/images/architecture.png" alt="单卡 Agentic RL 核心架构图：LoRA SFT、在线多轮 GRPO、进程内 ShopSimulator 与配对统计评测" width="100%" />
+  <img src="docs/images/architecture.png" alt="Single-GPU Agentic RL Architecture: Chunked LoRA SFT, Online Multi-Turn GRPO, In-Process ShopSimulator, and Paired Evaluation" width="100%" />
 </p>
 
 <details>
-<summary>展开查看文本流程图（Mermaid）</summary>
+<summary>Show text flowchart (Mermaid)</summary>
 
 ```mermaid
 flowchart LR
@@ -69,72 +69,72 @@ flowchart LR
 
 </details>
 
-### 关键架构取舍
+### Systems Design Trade-Offs
 
-| 架构维度 | 传统多卡分布式 Agent RL 方案 | 本项目单卡轻量架构 |
+| Dimension | Typical Distributed Agent RL Stack | This Single-GPU Architecture |
 |---|---|---|
-| 运行环境 | Linux 多卡 / 80–96 GB 级集群 | Windows 10/11 + 单卡 RTX 5090 32 GB |
-| RL 训练框架 | 分布式 RL 调度引擎 + Ray | HF Transformers + TRL `GRPOTrainer`（`rollout_func` + `env_mask`） |
-| 采样推理 | 独立 vLLM 推理服务与权重同步 | 进程内 `model.generate()` 串行 on-policy 采样 |
-| 微调与显存控制 | 全参微调或跨卡切分 | BF16 + LoRA（`r=8, alpha=16`）+ SDPA + Gradient Checkpointing |
-| 环境交互 | 独立 HTTP 微服务与端口池 | 进程内 Flask `test_client`，单槽显式租约释放 |
-| 额外依赖 | WSL / vLLM / Ray / bitsandbytes / 模型合并 | 无需上述依赖；训练与评测直接加载 LoRA Adapter |
-| 环境数据封装 | 外部服务或动态在线接口 | 内置 19 MB 压缩商品库，SHA-256 校验后构建本地 SQLite 索引 |
+| Platform | Multi-GPU Linux / 80–96 GB cluster | Windows 10/11 + single RTX 5090 32 GB |
+| RL Orchestration | Distributed RL engine + Ray | HF Transformers + TRL `GRPOTrainer` (`rollout_func` + `env_mask`) |
+| Rollout Inference | Standalone vLLM server + weight sync | In-process `model.generate()` serial on-policy sampling |
+| Tuning & Memory | Full-parameter or multi-GPU sharding | BF16 + LoRA (`r=8, alpha=16`) + SDPA + gradient checkpointing |
+| Simulator Interface | External HTTP service + worker pool | In-process Flask `test_client` with explicit single-slot lease release |
+| Extra Tooling | WSL / vLLM / Ray / bitsandbytes / merging | None; adapters load directly for GRPO and evaluation |
+| Environment Assets | External endpoints or mutable data | Embedded 19 MB catalog; SHA-256 verified local SQLite BM25 index |
 
-### 目录结构
+### Repository Layout
 
 ```text
 tiny-agentic-rl/
-├── run.py                          # 统一 CLI 入口（prepare-env / check / sft / grpo / evaluate）
-├── pyproject.toml                  # 包元数据与 pytest 配置
-├── environment.json                # ShopSimulator v2.1 + Reward v3 契约与 SHA-256 清单
-├── requirements-training.txt       # 训练栈接口验证版本清单
-├── requirements-simulator.txt      # 嵌入式模拟器运行依赖
+├── run.py                          # Unified CLI (prepare-env / check / sft / grpo / evaluate)
+├── pyproject.toml                  # Package metadata and pytest configuration
+├── environment.json                # Frozen ShopSimulator v2.1 + Reward v3 SHA-256 manifest
+├── requirements-training.txt       # Interface-verified training dependency pins
+├── requirements-simulator.txt      # Embedded simulator runtime dependencies
 ├── src/shopping_grpo/
-│   ├── cli.py                      # SFT / GRPO / Evaluate / Check 流程编排
-│   ├── data.py                     # 数据加载、零重叠审计（audit_splits）与滑窗分块 SFT
-│   ├── protocol.py                 # Qwen3 非思考模板工具协议编解码与严格解析
-│   ├── rollout.py                  # On-policy 串行多轮 GRPO Rollout 与 env_mask 对齐
-│   ├── simulator.py                # 语料校验、SQLite 索引构建与进程内环境封装
-│   ├── tracking.py                 # SwanLab 训练指标回调
-│   └── environment/                # 动作守卫、Observation v2 投影、Tool v2 映射与契约验证
-├── data/                           # 冻结任务切分（sft / grpo / evaluation）
-├── environments/ShopSimulator/     # 嵌入式 ShopSimulator v2.1 与 19 MB 压缩商品语料
+│   ├── cli.py                      # SFT / GRPO / Evaluate / Check orchestration
+│   ├── data.py                     # Split loading, zero-overlap audit (audit_splits), chunked SFT
+│   ├── protocol.py                 # Qwen3 non-thinking tool transcript codec & strict parser
+│   ├── rollout.py                  # On-policy serial multi-turn GRPO rollout & env_mask alignment
+│   ├── simulator.py                # SHA-256 verification, SQLite indexing, in-process Flask client
+│   ├── tracking.py                 # SwanLab experiment tracking callback
+│   └── environment/                # Action guards, Observation v2 projection, Tool v2 mapping
+├── data/                           # Frozen splits (sft / grpo / evaluation)
+├── environments/ShopSimulator/     # Embedded ShopSimulator v2.1 and 19 MB compressed catalog
 ├── docs/
-│   ├── EXPERIMENT_REPORT.md        # 完整统计检验、误差分析与工程复盘（中文）
-│   ├── EXPERIMENT_REPORT.en.md     # Full statistical analysis & engineering postmortem (English)
-│   ├── make_figures.py             # 基于真实结果 JSON 的图表生成脚本
-│   ├── results/                    # Final-200 评测汇总 JSON
-│   ├── trajectories/               # Task #2449 三阶段完整轨迹 JSON
-│   └── images/                     # 展示图表
+│   ├── EXPERIMENT_REPORT.md        # Full statistical analysis & postmortem (Chinese)
+│   ├── EXPERIMENT_REPORT.en.md     # Full statistical analysis & postmortem (English)
+│   ├── make_figures.py             # Reproducible figure-generation script from checked-in JSON
+│   ├── results/                    # Final-200 evaluation summary JSON
+│   ├── trajectories/               # Verbatim Task #2449 three-stage transcripts
+│   └── images/                     # Documentation figures
 └── tests/
-    └── test_pipeline.py            # 协议解析、SFT 掩码、多轮 Rollout 与零重叠单元测试
+    └── test_pipeline.py            # CPU unit tests for parser, SFT masks, rollout, and split overlap
 ```
 
 ---
 
-## 实验结果
+## Experimental Results
 
 <p align="center">
-  <img src="docs/images/results-overview.png" alt="Final-200 Clean 2×2 主实验结果展示图" width="100%" />
+  <img src="docs/images/results-overview.png" alt="Final-200 Clean 2x2 Main Experimental Results Overview" width="100%" />
 </p>
 
-### 实验协议
+### Evaluation Protocol
 
-四个配置（`0.6B / 1.7B` × `SFT / SFT+GRPO`）共享一致的数据切分（SFT 800/200、GRPO 1000/50、Final-200 Clean 200 题）、超参设置与评测协议：确定性 `greedy` 解码（`do_sample=False`）、`seed=42`、总上下文 8,192 tokens、观察投影预算 1,024 tokens、单轮上限 128 tokens、最多 36 轮。未对 Base 模型运行全量 200 题评测（其不遵循 `<tool_call>` 协议，结构性接近零成功）。
+All four configurations (`0.6B / 1.7B` × `SFT / SFT+GRPO`) share identical splits (SFT 800/200, GRPO 1000/50, Final-200 Clean 200 tasks), hyperparameters, and deterministic evaluation: `greedy` decoding (`do_sample=False`), `seed=42`, 8,192 total context, 1,024 observation token budget, 128 tokens per turn, and at most 36 turns. Base models were not evaluated across all 200 tasks because they do not emit the required `<tool_call>` wrapper (near-zero strict accuracy is structural).
 
-### 2×2 主结果（Final-200 Clean, n = 200）
+### 2×2 Main Results (Final-200 Clean, n = 200)
 
-| 配置 | Strict 成功数（率） | 95% Wilson CI | Mean Reward | 成功轨迹平均轮数 | ≤6 轮结束题数 |
+| Configuration | Strict Success | 95% Wilson CI | Mean Reward | Mean Turns (Success) | Finished in ≤6 Turns |
 |---|---:|---:|---:|---:|---:|
 | Qwen3-0.6B SFT | 68/200 (34.0%) | [27.8%, 40.8%] | +0.0021 | 7.96 | 7 |
 | Qwen3-0.6B SFT + GRPO | 78/200 (39.0%) | [32.5%, 45.9%] | +0.1269 | 7.12 | 68 |
 | Qwen3-1.7B SFT | 80/200 (40.0%) | [33.5%, 46.9%] | +0.1040 | 7.71 | 20 |
 | **Qwen3-1.7B SFT + GRPO** | **97/200 (48.5%)** | **[41.7%, 55.4%]** | **+0.2468** | **7.04** | **83** |
 
-### 逐题配对统计比较
+### Paired Statistical Comparisons
 
-| 对比（前 → 后） | 仅后者成功 | 仅前者成功 | 精确 McNemar p | Mean Reward Δ（95% Bootstrap CI） |
+| Comparison (before → after) | Later Only | Earlier Only | Exact McNemar p | Mean Reward Δ (95% Bootstrap CI) |
 |---|---:|---:|---:|---:|
 | 0.6B SFT → 0.6B GRPO | 18 | 8 | 0.0755 | +0.125 [+0.039, +0.213] |
 | 1.7B SFT → 1.7B GRPO | 24 | 7 | **0.0033** | +0.143 [+0.057, +0.229] |
@@ -143,40 +143,40 @@ tiny-agentic-rl/
 | 0.6B GRPO → 1.7B SFT | 24 | 22 | 0.8830 | −0.023 [−0.128, +0.084] |
 | 0.6B SFT → 1.7B GRPO | 40 | 11 | **5.7e−5** | +0.245 [+0.140, +0.352] |
 
-### 核心统计结论与边界
+### Statistical Interpretation & Scope
 
-1. **1.7B 上的在线 GRPO 提升具有统计显著性**：strict 成功数从 80 提升至 97（+8.5 pp，24 vs. 7 不一致对，McNemar `p = 0.0033`），mean reward 同步提升 `+0.143`（95% CI `[+0.057, +0.229]`）。在四配置并集可解的 117 题中，1.7B GRPO 解出 **97/117**（82.9%），且同时降低了错买（62 → 52）与错选规格（54 → 47）。
-2. **0.6B 上存在正向信号，但 strict 检验受限于统计功效**：0.6B strict 提升 10 题（+5.0 pp，18 vs. 8，`p = 0.0755`），未达到 0.05 显著性水平；其连续指标 mean reward 差值 `+0.125`（95% CI `[+0.039, +0.213]`）不包含 0。该比较仅有 26 个不一致对（基于观测效应量的事后功效估算约 0.43），因此 `p = 0.0755` 不能解释为“无效应”。
-3. **模型容量与 RL 增益的交互项在 n = 200 下未达显著**：1.7B 与 0.6B 的 strict 增益差为 +7 题（+3.5 pp），mean reward 双重差分（DiD）为 `+0.018`（95% CI `[−0.119, +0.155]`），置信区间跨越 0。按 SFT 失败类型拆分，1.7B 将 `partial_alternative_purchase`（规格不匹配）转化为 `gold_purchase` 的观测比例为 **22.2%**（12/54），0.6B 为 **10.9%**（6/55）；而 `wrong_purchase` 的转化率两者接近（17.7% vs. 15.3%）。
-4. **0.6B GRPO 与 1.7B SFT 之间未检出显著差异，但不等同于统计等效**：两者观测分数接近（78 vs. 80 strict；mean reward `+0.1269` vs. `+0.1040`；McNemar `p = 0.8830`），但 mean reward 差值 95% CI 仍覆盖 `[−0.128, +0.084]`，且未开展预设边界的等效性检验（如 TOST），因此不能据此断言两者严格等效。
-5. **交互轮数缩短与成功率的关联属于观测现象**：1.7B GRPO 将成功轨迹平均轮数从 7.71 降至 7.04，≤6 轮结束的 83 题严格成功率为 50.6%（42/83），8 轮结束的 85 题为 42.4%（36/85）。由于任务本身难度可能同时影响轮数与成功率，该差异为观测相关而非因果关系，且 ≤6 轮组仍包含 21 次错买。
-6. **训练 Reward 曲线统计平坦与 Greedy 评测提升并存**：1.7B GRPO 250 步训练期间，训练 reward 均值无显著上升趋势（前 50 步 −0.100 vs. 后 50 步 −0.043，Mann-Whitney `p = 0.620`，单步标准差约 0.46，零方差组占 8.8%），但 held-out greedy 评测显著提升。在高方差稀疏奖励（`+1.0` / `−0.85`）与 `temperature=0.9` 采样设定下，训练 reward 仅适合监控策略熵塌缩（0.082 → 0.099）或零方差异常，不宜直接用于 checkpoint 选择。
+1. **Statistically significant GRPO gain on 1.7B**: Strict successes increase from 80 to 97 (+8.5 pp; 24 vs. 7 discordant pairs; McNemar `p = 0.0033`), alongside a `+0.143` mean-reward gain (95% CI `[+0.057, +0.229]`). Across the 117 tasks solved by at least one configuration, 1.7B GRPO solves **97/117** (82.9%) while reducing both wrong purchases (62 → 52) and wrong variants (54 → 47).
+2. **Positive continuous signal on 0.6B, power-limited strict test**: Strict success rises by 10 tasks (+5.0 pp; 18 vs. 8; `p = 0.0755`), which does not reach `alpha = 0.05`, whereas the continuous mean-reward delta `+0.125` (95% CI `[+0.039, +0.213]`) excludes 0. With only 26 discordant pairs (post-hoc power ≈ 0.43 at the observed effect), `p = 0.0755` is inconclusive rather than evidence of zero effect.
+3. **Model-size × RL interaction is not statistically significant at n = 200**: The difference in strict gain between 1.7B and 0.6B is +7 tasks (+3.5 pp), and the mean-reward difference-in-differences is `+0.018` (95% CI `[−0.119, +0.155]`). Conditioned on SFT failure mode, observed conversion of `partial_alternative_purchase` (wrong variant) to `gold_purchase` is **22.2%** (12/54) on 1.7B vs. **10.9%** (6/55) on 0.6B, while `wrong_purchase` conversion is comparable (17.7% vs. 15.3%).
+4. **No significant difference between 0.6B GRPO and 1.7B SFT does not imply equivalence**: Observed scores are close (78 vs. 80 strict; mean reward `+0.1269` vs. `+0.1040`; McNemar `p = 0.8830`), but the 95% CI on mean-reward delta spans `[−0.128, +0.084]` and no formal equivalence test (e.g., TOST) was performed. Formal equivalence is therefore not established.
+5. **Shorter episodes vs. higher accuracy is observational**: On 1.7B GRPO, average turns on successful episodes drop from 7.71 to 7.04; episodes terminating in ≤6 turns achieve 50.6% strict accuracy (42/83) vs. 42.4% (36/85) for 8-turn episodes. Because latent task difficulty may confound both turn count and accuracy, this is an observational association rather than a causal effect, and 21 wrong purchases still occur within ≤6 turns.
+6. **Flat training reward alongside greedy evaluation gains**: Across 250 steps of 1.7B GRPO, training reward exhibits no statistically significant trend (first 50 steps −0.100 vs. last 50 steps −0.043, Mann-Whitney `p = 0.620`; per-step SD ≈ 0.46; 8.8% zero-variance groups), while held-out greedy accuracy increases by 17 tasks. Under sparse asymmetric rewards (`+1.0` / `−0.85`) and `temperature=0.9` exploration, training reward is suited to monitoring policy entropy stability (0.082 → 0.099) and zero-variance rates rather than checkpoint selection.
 
-> 完整的 50 题 pilot 假阴性分析、83 道四配置均未解题的特征与类目分布、训练耗时统计与环境排障记录详见 [docs/EXPERIMENT_REPORT.md](docs/EXPERIMENT_REPORT.md)。
+> See [docs/EXPERIMENT_REPORT.en.md](docs/EXPERIMENT_REPORT.en.md) for the 50-task pilot false-negative analysis, profiling of the 83 unsolved tasks, category slices, full training costs, and engineering postmortem.
 
 ---
 
-## 轨迹案例分析
+## Trajectory Analysis
 
 <p align="center">
-  <img src="docs/images/trajectory-overview.png" alt="Final-200 Task #2449 三阶段轨迹案例图：Base Qwen3-1.7B、LoRA SFT 与 Online GRPO" width="100%" />
+  <img src="docs/images/trajectory-overview.png" alt="Final-200 Task #2449 Three-Checkpoint Trajectory Case Study: Base Qwen3-1.7B, LoRA SFT, and Online GRPO" width="100%" />
 </p>
 
-上图展示了 Final-200 中 **Task #2449**（需求：小份装炼乳，每包 10–15 g，约 15 包，价格不超过 10 元）在相同环境与 greedy 解码下的单题定性对比：
+The figure above compares three `Qwen3-1.7B` checkpoints on Final-200 **Task #2449** (*small-pack condensed milk: 10–15 g per pack, ~15 packs, price ≤ ¥10*) under identical environment state and greedy decoding:
 
-- **Base Qwen3-1.7B**：输出了语义相关的搜索 JSON，但缺少 `<tool_call>` 包装标签，在第 1 轮触发 `invalid_tool_call`（reward −0.65）。
-- **+ LoRA SFT**：遵循多轮工具调用格式并完成 8 轮交互，但检索词过于宽泛（`炼乳 小份装`），最终购买了 350 g 罐装商品（¥15），终局为 `wrong_purchase`（reward −0.85）。
-- **+ Online GRPO**：在首轮查询中显式编码规格约束（`小份装炼乳 10-15g 15包`），定位 13 g×15 包目标商品（¥8），选择匹配规格并查看描述后于第 6 轮购买，终局为 `gold_purchase`（reward +1.00）。
+- **Base Qwen3-1.7B**: Emits semantically relevant search JSON without the `<tool_call>` wrapper, terminating on turn 1 with `invalid_tool_call` (reward −0.65).
+- **+ LoRA SFT**: Adheres to the multi-turn tool schema across 8 turns, but issues a broad query (`炼乳 小份装`) and purchases a 350 g jar (¥15), ending in `wrong_purchase` (reward −0.85).
+- **+ Online GRPO**: Incorporates explicit size constraints into the initial query (`小份装炼乳 10-15g 15包`), locates the 13 g × 15 SKU (¥8), selects the matching option, checks the description, and purchases on turn 6 with `gold_purchase` (reward +1.00).
 
-> 该轨迹用于直观说明三个阶段在协议遵循与商品检索决策上的行为差异，属于单题定性案例，不构成整体因果或总体增益的统计证明。完整原始记录见 `docs/trajectories/task-2449-{base,sft,grpo}.json`。
+> This single-task trace is a qualitative illustration of behavioral differences across stages rather than population-level or causal proof. Verbatim JSON transcripts are checked in under `docs/trajectories/task-2449-{base,sft,grpo}.json`.
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 1. 环境准备与本地模型配置
+### 1. Environment Setup & Local Weights
 
-推荐使用 **Python 3.11**（`pyproject.toml` 要求 `>=3.11`）。Blackwell 架构 GPU（如 RTX 5090）需要 CUDA 12.8+ 的 PyTorch 构建。`run.py` 默认设置 `HF_HUB_OFFLINE=1`，因此 `--model` 必须指向本地已下载的模型目录。
+**Python 3.11** is recommended (`pyproject.toml` requires `>=3.11`). Blackwell GPUs (such as RTX 5090) require a CUDA 12.8+ PyTorch build. Because `run.py` sets `HF_HUB_OFFLINE=1`, `--model` must point to a local directory containing model weights and tokenizer files.
 
 ```powershell
 git clone https://github.com/nickhuuu/tiny-agentic-rl.git
@@ -185,29 +185,29 @@ Set-Location .\tiny-agentic-rl
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 1. 安装适配驱动的 CUDA 12.8 PyTorch
+# 1. Install a CUDA 12.8 PyTorch build matching your GPU driver
 python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
 
-# 2. 安装训练与嵌入式模拟器依赖
+# 2. Install training and embedded simulator dependencies
 python -m pip install -r requirements-training.txt
 python -m pip install -r requirements-simulator.txt
 
-# 3. 将 Qwen3-0.6B / Qwen3-1.7B 权重下载至本地目录（仓库不含权重）
+# 3. Download Qwen3-0.6B / Qwen3-1.7B locally (weights are not bundled)
 $ModelPath06 = '.\models\Qwen3-0.6B'
 $ModelPath17 = '.\models\Qwen3-1.7B'
 
-# 4. 校验商品语料 SHA-256、解压并构建本地 SQLite BM25 索引
+# 4. Verify catalog SHA-256, unpack, and build local SQLite BM25 index
 python -X utf8 run.py prepare-env
 
-# 5. 运行环境、接口、数据零重叠、CUDA 真实生成与教师回放自检
+# 5. Run preflight checks (interfaces, disjoint splits, real CUDA generation, teacher replay)
 python -X utf8 run.py --model "$ModelPath17" check --audit-sft --cuda-generate --simulator
 ```
 
-模型下载：[Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) · [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B)（国内亦可通过 [ModelScope](https://modelscope.cn/models/Qwen/Qwen3-1.7B) 获取）。
+Base models: [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) · [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) (also available via [ModelScope](https://modelscope.cn/models/Qwen/Qwen3-1.7B)).
 
-### 2. 训练与评测流水线（以 Qwen3-1.7B 为例）
+### 2. Full Pipeline (Qwen3-1.7B Example)
 
-`Qwen3-0.6B` 使用相同参数，仅替换 `$ModelPath17` 为 `$ModelPath06` 并更改输出目录即可。如需启用 SwanLab 云端追踪，移除 `--swanlab-mode disabled` 或改为 `local` / `cloud` 并指定 `--swanlab-project`。
+`Qwen3-0.6B` uses the identical recipe—replace `$ModelPath17` with `$ModelPath06` and choose separate output directories. To enable SwanLab tracking, drop `--swanlab-mode disabled` (or select `local` / `cloud`) and pass `--swanlab-project`.
 
 ```powershell
 # Stage 1: LoRA SFT (2 epochs, lr=1e-4, 8,192 context)
@@ -228,24 +228,24 @@ python -X utf8 run.py --model "$ModelPath17" grpo `
   --epochs 1 --max-steps 250 --save-steps 10 `
   --swanlab-mode disabled
 
-# Stage 3: Final-200 Clean 确定性 Greedy 评测（输出文件采用独占创建，避免覆盖）
+# Stage 3: Deterministic greedy evaluation on Final-200 Clean (exclusive output creation)
 python -X utf8 run.py --model "$ModelPath17" evaluate `
   --split final --adapter outputs/grpo-17b/final `
   --context-tokens 8192 --turn-tokens 128 --max-turns 36 --observation-tokens 1024 `
   --output outputs/grpo17b-final200.json
 ```
 
-### 3. 冒烟验证、断点续训与单元测试
+### 3. Smoke Test, Checkpoint Resume & Unit Tests
 
 ```powershell
-# 1 步端到端冒烟测试
+# 1-step end-to-end smoke test
 python -X utf8 run.py --model "$ModelPath17" sft `
   --max-steps 1 --output outputs/sft-smoke --swanlab-mode disabled
 python -X utf8 run.py --model "$ModelPath17" grpo `
   --max-steps 1 --sft-adapter outputs/sft-smoke/final `
   --output outputs/grpo-smoke --swanlab-mode disabled
 
-# GRPO 断点续训（保持原输出目录与超参一致；目标目录须包含 trainer_state.json）
+# Resume GRPO (keep original --output and hyperparameters; checkpoint dir must contain trainer_state.json)
 python -X utf8 run.py --model "$ModelPath17" grpo `
   --sft-adapter outputs/sft-17b/final --output outputs/grpo-17b `
   --resume-from-checkpoint outputs/grpo-17b/checkpoint-180 `
@@ -255,62 +255,62 @@ python -X utf8 run.py --model "$ModelPath17" grpo `
   --epochs 1 --max-steps 250 --save-steps 10 `
   --swanlab-mode disabled
 
-# 运行 CPU 单元测试（无需 GPU）
+# Run CPU unit tests (no GPU required)
 pytest
 
-# 基于仓库内真实 JSON 重新生成两张展示图表（需安装 matplotlib）
+# Regenerate both documentation figures from checked-in JSON artefacts (requires matplotlib)
 python docs/make_figures.py
 ```
 
-> 若 `--output` 目录非空且未传入 `--resume-from-checkpoint`，程序将拒绝覆盖。`src/shopping_grpo/cli.py` 当前固定 `save_total_limit=2`，且 `--turn-tokens` 与 `--max-new-tokens` 为等效参数别名。
+> Non-empty `--output` directories are rejected unless `--resume-from-checkpoint` is specified. `save_total_limit=2` is currently fixed in `src/shopping_grpo/cli.py`, and `--max-new-tokens` is accepted as an alias for `--turn-tokens`.
 
 ---
 
-## 可复现性
+## Reproducibility
 
-本项目严格区分三个层次的可复现性：
+This repository distinguishes three levels of reproducibility:
 
-1. **环境、语料与切分契约（SHA-256 冻结）**：`prepare-env` 与 `embedded_factory()` 在运行前校验 `environments/ShopSimulator/EMBEDDED_SOURCE.json` 提交哈希、压缩商品语料 SHA-256 及 5 个核心运行时文件校验和；`audit_splits()` 确保训练集、验证集与 Final-200 Clean 的 `task_id` 零重叠。
-2. **确定性评测与图表复现**：评测阶段固定 `do_sample=False`、`seed=42`、统一上下文/轮数上限与确定性 Reward v3；`docs/make_figures.py` 可从 `docs/results/final200-summary.json` 与 `docs/trajectories/task-2449-*.json` 确定性重建全部图表。（不同 CUDA/PyTorch 版本或 GPU 架构上的贪婪推理仍可能存在极少量浮点边界差异。）
-3. **训练过程复现（随机性受控，非逐比特一致）**：在线 GRPO 包含 `temperature=0.9` 随机采样与 GPU 算子非确定性（BF16 / TF32 / SDPA），且本报告结果为单次 `seed=42` 运行记录。重新训练可复现完整工程流水线与统计趋势，但不保证得到逐比特相同的权重或逐题完全一致的分数。
+1. **Frozen environment, catalog & split integrity (SHA-256 verified)**: `prepare-env` and `embedded_factory()` verify the commit hash in `environments/ShopSimulator/EMBEDDED_SOURCE.json`, the catalog SHA-256, and five frozen simulator runtime files before execution; `audit_splits()` enforces zero `task_id` overlap across training, validation, and Final-200 Clean.
+2. **Deterministic evaluation & figure generation**: Evaluation fixes `do_sample=False`, `seed=42`, context/turn caps, and deterministic Reward v3; `docs/make_figures.py` deterministically rebuilds both figures from `docs/results/final200-summary.json` and `docs/trajectories/task-2449-*.json`. (Minor floating-point boundary drift may still occur across different CUDA/PyTorch builds or GPU architectures.)
+3. **Training reproducibility (stochastic / procedural)**: Online GRPO involves `temperature=0.9` sampling, GPU kernel nondeterminism (BF16 / TF32 / SDPA), and single-seed execution (`seed=42`). Retraining reproduces the training procedure and pipeline, not bit-identical checkpoints or exact per-task outcomes.
 
-**版本说明**：本次实验实测环境为 Windows 11、Python 3.13.5、`torch 2.7.1+cu128`、`transformers 4.57.3`、`trl 1.14.1`、`peft 0.16.0`、`datasets 4.8.4`；[requirements-training.txt](requirements-training.txt) 记录了接口兼容性核验后的版本组合（安装后请先运行 `check` 验证 `rollout_func`、`env_mask` 与 `chunked_nll` 接口）。推荐使用 Python 3.11 以规避 CPython 3.13.5 在长评测中偶发的解释器崩溃，详细排障记录见 [docs/EXPERIMENT_REPORT.md](docs/EXPERIMENT_REPORT.md)。
-
----
-
-## 局限性与后续工作
-
-### 当前局限
-
-- **单次确定性评测与单一种子训练**：训练与评测均基于 `seed=42` 单次运行，未量化训练随机种子方差或采样解码方差。
-- **样本量与统计功效边界**：`n = 200` 对 0.6B strict 检验（`p = 0.0755`）与模型尺寸 × RL 交互项的统计功效有限，无法检验较小的交互效应或证明等效性。
-- **缺少等算力 SFT 扩展对照**：当前实验对比的是“增加在线 GRPO”与“增加模型参数规模”，尚未对比“同等算力下扩展 0.6B SFT 轨迹数量或训练步数”与“0.6B SFT + GRPO”。
-- **环境数据与检查点限制**：4 个任务（`13679`、`12128`、`10467`、`9819`）在所有配置下均为 `reward_unverifiable`，压低理论上限约 2%；受 `save_total_limit=2` 限制，仅保留末尾检查点，无法回溯训练中段。
-
-### 后续工作
-
-1. **不可解样本与环境数据审计**：优先排查 4 个 `reward_unverifiable` 任务及 83 道四配置均未解出任务中的商品可达性、规格解析与检索召回瓶颈。
-2. **扩大评测集规模以提升检验功效**：在更大规模的独立 held-out 评测集（按事后功效估算约 500–700 题）上重新检验 0.6B strict 差异与尺寸交互效应，而不预设检验结果的方向或显著性。
-3. **补充等算力 SFT 对照实验**：在相近训练算力预算下，比较扩大 SFT 数据/步数与引入在线 GRPO 的相对收益。
-4. **降低 GRPO 梯度方差**：在保持每步总 rollout 数不变的前提下提高单步不同任务数（例如 4 任务 × 8 rollout、`gradient_accumulation_steps=2`），观察其对零方差组占比（当前 8.8%）与收敛稳定性的影响。
+**Software stack note**: Reported Final-200 runs were measured on Windows 11, Python 3.13.5, `torch 2.7.1+cu128`, `transformers 4.57.3`, `trl 1.14.1`, `peft 0.16.0`, and `datasets 4.8.4`. [requirements-training.txt](requirements-training.txt) pins an interface-verified combination; run `check` after installation to validate `rollout_func`, `env_mask`, and `chunked_nll`. Python 3.11 is recommended to avoid an intermittent CPython 3.13.5 interpreter crash observed during long evaluation (see [docs/EXPERIMENT_REPORT.en.md](docs/EXPERIMENT_REPORT.en.md)).
 
 ---
 
-## 致谢、许可与引用
+## Limitations & Future Work
 
-### 致谢
+### Limitations
 
-- 交互式电商评测环境使用 [ShopSimulator](https://github.com/ShopAgent-Team/ShopSimulator)（Environment v2.1、Reward v3、Observation v2、Tool Schema v2）。
-- 实验基座模型为通义千问团队开源的 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) 与 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B)。
-- 训练与微调组件基于 [Hugging Face Transformers](https://github.com/huggingface/transformers)、[TRL](https://github.com/huggingface/trl) 与 [PEFT](https://github.com/huggingface/peft)。
+- **Single-seed training and evaluation**: Results reflect single runs at `seed=42` without multi-seed training variance or sampling variance estimates.
+- **Statistical power at n = 200**: Sample size limits power for the 0.6B strict comparison (`p = 0.0755`), the size × RL interaction, and formal equivalence testing.
+- **No iso-compute SFT scaling control**: Current experiments compare adding online GRPO against increasing model scale, rather than comparing online GRPO against expanding SFT data or steps under matched compute.
+- **Environment edge cases & checkpoint retention**: Four tasks (`13679`, `12128`, `10467`, `9819`) terminate as `reward_unverifiable` across all four runs (capping strict accuracy by ~2%), and `save_total_limit=2` prevents retrospective inspection of mid-training checkpoints.
 
-### 许可说明
+### Future Work
 
-- 本仓库的原创代码与文档采用 [MIT License](LICENSE) 发布。
-- 随仓嵌入的 `environments/ShopSimulator/` 代码与压缩商品语料来源于 [ShopAgent-Team/ShopSimulator](https://github.com/ShopAgent-Team/ShopSimulator)（打包时上游未声明显式开源许可证），其权利归原作者所有，二次分发或商业使用前请自行核实上游许可条款。
-- Qwen3 模型权重（未随仓分发）及 Transformers / TRL / PEFT 均遵循 Apache-2.0 许可。
+1. **Audit unsolved and unverifiable tasks**: Inspect gold-product reachability, option-page formatting, and BM25 retrieval recall across the four `reward_unverifiable` tasks and the 83 tasks unsolved by all configurations.
+2. **Increase evaluation sample size**: Evaluate on a larger held-out set (post-hoc estimates suggest 500–700 tasks) to improve statistical power for testing 0.6B strict differences and model-size interactions without presupposing significance.
+3. **Add an iso-compute SFT control**: Compare expanded 0.6B SFT training against 0.6B SFT + GRPO under matched GPU hours.
+4. **Reduce GRPO gradient variance**: Increase distinct tasks per optimizer step while holding total rollouts constant (e.g., 4 tasks × 8 rollouts with `gradient_accumulation_steps=2`) and measure effects on zero-variance group frequency (currently 8.8%).
 
-### 引用
+---
+
+## Acknowledgements, License & Citation
+
+### Acknowledgements
+
+- Interactive e-commerce environment provided by [ShopSimulator](https://github.com/ShopAgent-Team/ShopSimulator) (Environment v2.1, Reward v3, Observation v2, Tool Schema v2).
+- Base language models from the Qwen team: [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) and [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B).
+- Training pipeline built on [Hugging Face Transformers](https://github.com/huggingface/transformers), [TRL](https://github.com/huggingface/trl), and [PEFT](https://github.com/huggingface/peft).
+
+### Licensing
+
+- Original code and documentation in this repository are released under the [MIT License](LICENSE).
+- The vendored `environments/ShopSimulator/` runtime and compressed product catalog originate from [ShopAgent-Team/ShopSimulator](https://github.com/ShopAgent-Team/ShopSimulator), which declared no explicit open-source license at packaging time; rights remain with the original authors. Verify upstream terms before redistribution or commercial use.
+- Qwen3 weights (not distributed in this repository) and Transformers / TRL / PEFT are licensed under Apache-2.0.
+
+### Citation
 
 ```bibtex
 @misc{tiny-agentic-rl,
