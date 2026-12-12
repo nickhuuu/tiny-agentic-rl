@@ -1,6 +1,8 @@
 <div align="center">
 
-# Tiny Agentic RL
+<p align="center">
+  <img src="docs/images/banner.png" alt="Tiny Agentic RL — Single-GPU Long-Horizon Agentic RL on RTX 5090" width="100%" />
+</p>
 
 **Single-GPU Long-Horizon Agentic RL for Small Language Models: LoRA SFT and Online Multi-Turn GRPO**
 
@@ -28,8 +30,6 @@ The repository addresses two core research and systems questions:
 1. **Post-training behavior of small models**: Quantifying how online multi-turn GRPO changes task completion, failure modes, and trajectory length after LoRA SFT establishes tool-call formatting on 0.6B and 1.7B models.
 2. **Minimal single-GPU RL infrastructure**: Running 8,192-token multi-turn rollouts, token-level observation masking, and deterministic terminal reward verification without WSL, vLLM, Ray, bitsandbytes, or checkpoint weight merging.
 
-![Paired 2×2 experimental results on Final-200 Clean](docs/images/final200-results.png)
-
 ---
 
 ## Highlights
@@ -47,6 +47,13 @@ The repository addresses two core research and systems questions:
 
 ### End-to-End Closed Loop
 
+<p align="center">
+  <img src="docs/images/architecture.png" alt="Single-GPU Agentic RL Architecture: Chunked LoRA SFT, Online Multi-Turn GRPO, In-Process ShopSimulator, and Paired Evaluation" width="100%" />
+</p>
+
+<details>
+<summary>Show text flowchart (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     classDef stage fill:#f8fafc,stroke:#334155,stroke-width:1.4px,color:#0f172a
@@ -59,6 +66,8 @@ flowchart LR
     D -->|"Deterministic Terminal Utility<br/>Reward v3 (No LLM Judge)"| C
     C --> E["Stage 3: Deterministic Eval<br/>Greedy (seed=42) · Max 36 Turns<br/>Exact McNemar & Bootstrap/Wilson CI"]:::stage
 ```
+
+</details>
 
 ### Systems Design Trade-Offs
 
@@ -106,6 +115,10 @@ tiny-agentic-rl/
 
 ## Experimental Results
 
+<p align="center">
+  <img src="docs/images/final200-results.png" alt="Final-200 Clean 2x2 paired evaluation results: strict success rate with 95% Wilson CI, terminal outcome composition, and GRPO conversion of SFT failures" width="100%" />
+</p>
+
 ### Evaluation Protocol
 
 All four configurations (`0.6B / 1.7B` × `SFT / SFT+GRPO`) share identical splits (SFT 800/200, GRPO 1000/50, Final-200 Clean 200 tasks), hyperparameters, and deterministic evaluation: `greedy` decoding (`do_sample=False`), `seed=42`, 8,192 total context, 1,024 observation token budget, 128 tokens per turn, and at most 36 turns. Base models were not evaluated across all 200 tasks because they do not emit the required `<tool_call>` wrapper (near-zero strict accuracy is structural).
@@ -145,7 +158,9 @@ All four configurations (`0.6B / 1.7B` × `SFT / SFT+GRPO`) share identical spli
 
 ## Trajectory Analysis
 
-![Three-checkpoint trajectory comparison on Task #2449](docs/images/trajectory-2449.png)
+<p align="center">
+  <img src="docs/images/trajectory-2449.png" alt="Final-200 Task #2449 three-checkpoint trajectory comparison across Base Qwen3-1.7B, LoRA SFT, and Online GRPO" width="100%" />
+</p>
 
 The figure above compares three `Qwen3-1.7B` checkpoints on Final-200 **Task #2449** (*small-pack condensed milk: 10–15 g per pack, ~15 packs, price ≤ ¥10*) under identical environment state and greedy decoding:
 

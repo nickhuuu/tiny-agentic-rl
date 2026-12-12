@@ -1,6 +1,8 @@
 <div align="center">
 
-# Tiny Agentic RL
+<p align="center">
+  <img src="docs/images/banner.png" alt="Tiny Agentic RL — 单卡 RTX 5090 小参数模型长程 Agentic RL 品牌头图" width="100%" />
+</p>
 
 **单卡 32 GB GPU 上的小参数模型长程 Agentic RL：LoRA SFT 与在线多轮 GRPO**
 
@@ -28,8 +30,6 @@
 1. **小模型上的后训练收益**：在 SFT 建立多轮工具调用协议后，在线多轮 GRPO 在 0.6B 与 1.7B 模型上的策略改进幅度与行为变化特征。
 2. **单卡轻量化系统实现**：在不依赖 WSL、vLLM、Ray、bitsandbytes 或权重合并的前提下，以极简组件实现进程内多轮采样、环境观察掩码与确定性终局奖励评测。
 
-![Final-200 Clean 2×2 配对实验结果](docs/images/final200-results.png)
-
 ---
 
 ## 核心特性
@@ -47,6 +47,13 @@
 
 ### 端到端数据与训练闭环
 
+<p align="center">
+  <img src="docs/images/architecture.png" alt="单卡 Agentic RL 核心架构图：LoRA SFT、在线多轮 GRPO、进程内 ShopSimulator 与配对统计评测" width="100%" />
+</p>
+
+<details>
+<summary>展开查看文本流程图（Mermaid）</summary>
+
 ```mermaid
 flowchart LR
     classDef stage fill:#f8fafc,stroke:#334155,stroke-width:1.4px,color:#0f172a
@@ -59,6 +66,8 @@ flowchart LR
     D -->|"Deterministic Terminal Utility<br/>Reward v3 (No LLM Judge)"| C
     C --> E["Stage 3: Deterministic Eval<br/>Greedy (seed=42) · Max 36 Turns<br/>Exact McNemar & Bootstrap/Wilson CI"]:::stage
 ```
+
+</details>
 
 ### 关键架构取舍
 
@@ -106,6 +115,10 @@ tiny-agentic-rl/
 
 ## 实验结果
 
+<p align="center">
+  <img src="docs/images/final200-results.png" alt="Final-200 Clean 2×2 配对实验结果：严格成功率（95% Wilson CI）、终局结果构成与 SFT 失败转化率" width="100%" />
+</p>
+
 ### 实验协议
 
 四个配置（`0.6B / 1.7B` × `SFT / SFT+GRPO`）共享一致的数据切分（SFT 800/200、GRPO 1000/50、Final-200 Clean 200 题）、超参设置与评测协议：确定性 `greedy` 解码（`do_sample=False`）、`seed=42`、总上下文 8,192 tokens、观察投影预算 1,024 tokens、单轮上限 128 tokens、最多 36 轮。未对 Base 模型运行全量 200 题评测（其不遵循 `<tool_call>` 协议，结构性接近零成功）。
@@ -145,7 +158,9 @@ tiny-agentic-rl/
 
 ## 轨迹案例分析
 
-![Task #2449 三阶段轨迹对比](docs/images/trajectory-2449.png)
+<p align="center">
+  <img src="docs/images/trajectory-2449.png" alt="Final-200 Task #2449 三阶段轨迹对比：Base Qwen3-1.7B、LoRA SFT 与 Online GRPO" width="100%" />
+</p>
 
 上图展示了 Final-200 中 **Task #2449**（需求：小份装炼乳，每包 10–15 g，约 15 包，价格不超过 10 元）在相同环境与 greedy 解码下的单题定性对比：
 
