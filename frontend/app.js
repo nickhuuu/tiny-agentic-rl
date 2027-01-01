@@ -1101,7 +1101,7 @@ function renderSheet() {
             <div class="field-head"><span class="txt-meta muted">SSH 本地端口转发</span><button class="icon-btn" id="shCopySsh" type="button" aria-label="复制隧道命令">${ICON.copy}</button></div>
             <div class="obs-box">${esc(sshCmd)}</div>
           </div>
-        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+        ` : ''}
       </div>
     `;
   } else if (STATE.sheet === 'cli') {
@@ -1328,7 +1328,7 @@ function renderSheet() {
             <button class="tool-btn" data-ev-ad="" type="button">底座零样本</button>
             ${adapters.slice(0, 4).map(a => `<button class="tool-btn mono" data-ev-ad="${esc(a.path)}" type="button">${esc(a.name)}</button>`).join('')}
           </div>
-        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+        ` : ''}
       </div>
       <label class="row-switch">
         <span>启用随机采样解码 (--do-sample，关闭即确定性贪婪)</span>
@@ -1361,7 +1361,7 @@ function renderSheet() {
           </div>
         </div>
         <div class="card-divider"></div>
-      ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+      ` : ''}
       <div class="feedback-box">支持上传 <span class="mono">run.py evaluate --output *.json</span> 生成的本地评测文件，与归档基准严格区分展示。</div>
       <input class="hidden" id="evalFileInput" type="file" accept=".json,application/json" />
       <button class="btn btn-primary" id="pickJsonBtn" type="button">${ICON.upload} 选择本地评测 JSON</button>
@@ -1907,7 +1907,7 @@ function renderStep01(root) {
                   <span class="txt-meta mono subtle">${maskMode === 'sft' ? 'label = -100' : 'env_mask = 0'} · ${t.obsEff} tok</span>
                 </div>
               </div>
-            ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+            ` : ''}
           `).join('')}
         </div>
 
@@ -1916,7 +1916,7 @@ function renderStep01(root) {
             <span>${STATE.ui.s1OpenAllTurns ? '收起其余轮次' : `展开全部 ${turns.length} 轮交互`}</span>
             <span>${STATE.ui.s1OpenAllTurns ? '收起' : '展开'}</span>
           </button>
-        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+        ` : ''}
       </section>
     </div>
   `;
@@ -2284,7 +2284,7 @@ function renderStep04(root) {
           <div class="mask-head"><span class="txt-body txt-err">启动前需满足 GRPO 参数约束</span><span class="status-tag err">已拦截</span></div>
           ${errs.map(e => `<div class="txt-meta txt-err">${esc(e)}</div>`).join('')}
         </div>
-      ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+      ` : ''}
     </div>
 
     <div class="grid-2">
@@ -2301,7 +2301,7 @@ function renderStep04(root) {
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${adapters.slice(0, 3).map(a => `<button class="tool-btn mono" data-pick-sft="${esc(a.path)}" type="button">${esc(a.name)}</button>`).join('')}
             </div>
-          ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+          ` : ''}
         </div>
 
         <div class="field-row">
@@ -2657,7 +2657,7 @@ function renderS5Compare(root, headerHtml) {
               </span>
             `).join('')}
           </div>
-        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+        ` : ''}
 
         ${chartBody}
       </section>
@@ -3022,7 +3022,7 @@ function renderS5Benchmark(root, headerHtml) {
               <div class="stat-tile"><span class="txt-meta subtle">成功均轮</span><span class="txt-body mono">${sel.turns.success_mean.toFixed(2)} 轮</span></div>
               <div class="stat-tile"><span class="txt-meta subtle">6 轮内完成</span><span class="txt-body mono">${sel.turns.finished_within_6} 题</span></div>
             </div>
-          ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
+          ` : ''}
         </div>
       </section>
 
