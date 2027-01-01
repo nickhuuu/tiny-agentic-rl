@@ -12,3 +12,7 @@ models/
 /environments/ShopSimulator/shop_env/data/items_eval_train.json*
 /environments/ShopSimulator/shop_env/search_engine/
 /swanlog/
+pages_dist/
+.env*
+.coverage
+.mypy_cache/

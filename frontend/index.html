@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Agentic RL · 后训练可视化工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 2 7 12 12 22 7 12 2'/%3E%3Cpolyline points='2 17 12 22 22 17'/%3E%3Cpolyline points='2 12 12 17 22 12'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="static/app.css?v=1" />
+</head>
+<body>
+  <div class="studio-shell">
+    <aside class="sidebar" aria-label="训练工作流">
+      <div class="brand-row">
+        <a class="brand-wrap" href="./">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="inline-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </span>
+          <span class="brand">Tiny Agentic RL</span>
+        </a>
+      </div>
+
+      <nav class="step-rail" id="stepRail" aria-label="核心步骤"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="gpu-card tnum">
+          <div class="gpu-card-head">
+            <span class="txt-meta muted" id="gpuLabelHead">参考估算 · RTX 5090</span>
+            <button class="icon-btn" id="gpuTheoryBtn" type="button" title="显存拆解与硬件档位" aria-label="显存拆解与硬件档位">
+              <svg class="inline-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </button>
+          </div>
+          <div class="gpu-hero-row">
+            <span class="gpu-numwrap">
+              <span class="txt-display" id="gpuUsedVal">17.0</span>
+              <span class="txt-meta subtle" id="gpuLimitVal">/ 32 GB</span>
+            </span>
+            <span class="status-tag hidden" id="gpuStatusTag"></span>
+          </div>
+          <div class="vram-bar" id="vramBar">
+            <div class="vram-seg seg-model" id="segModel"></div>
+            <div class="vram-seg seg-train" id="segTrain"></div>
+            <div class="vram-seg seg-sys" id="segSys"></div>
+          </div>
+          <span class="txt-meta subtle" id="gpuVerdict">在 32 GB 显存预算内余量充足</span>
+        </div>
+
+        <button class="telemetry-card tnum" id="sidebarMonitorBtn" type="button" title="展开显卡与收敛实时监控">
+          <div class="telemetry-head">
+            <span class="telemetry-title"><span class="status-dot" id="teleDot"></span><span id="teleTitle">实时监控</span></span>
+            <span class="txt-meta mono txt-accent" id="teleMetric">--</span>
+          </div>
+          <div class="telemetry-spark" id="teleSpark" aria-hidden="true"></div>
+          <div class="telemetry-foot">
+            <span class="txt-meta subtle" id="teleSub">点击展开详细曲线</span>
+            <span class="txt-meta mono subtle" id="teleExtra"></span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="crumb" id="topCrumb">01 · 数据与掩码</span>
+          <span class="status-tag live hidden" id="topJobTag"></span>
+        </div>
+        <div class="topbar-right">
+          <button class="tool-btn" id="topConnectBtn" type="button">
+            <span class="status-dot"></span>
+            <span id="topConnectText">连接算力</span>
+          </button>
+          <button class="tool-btn" id="topCliBtn" type="button">
+            <svg class="inline-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>CLI</span>
+          </button>
+          <button class="icon-btn" id="topHistBtn" type="button" title="实验配方与运行记录" aria-label="实验配方与运行记录">
+            <svg class="inline-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </button>
+          <button class="icon-btn" id="topThemeBtn" type="button" title="切换深浅主题" aria-label="切换深浅主题"></button>
+        </div>
+      </header>
+
+      <main class="canvas-scroll" id="canvasScroll">
+        <div class="canvas-inner" id="stageRoot">
+          <div class="vis-card">
+            <span class="skeleton" style="width:220px;height:24px;"></span>
+            <span class="skeleton" style="width:100%;height:140px;"></span>
+          </div>
+        </div>
+      </main>
+
+      <footer class="action-bar">
+        <div class="action-bar-left" id="actionLeft"></div>
+        <div class="action-bar-right">
+          <button class="btn btn-secondary hidden" id="secondaryCta" type="button"></button>
+          <button class="btn btn-primary" id="primaryCta" type="button"></button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="sheet-scrim hidden" id="sheetScrim"></div>
+  <aside class="sheet hidden" id="sideSheet" aria-label="配置与详情抽屉"></aside>
+  <div class="info-popover hidden" id="infoPopover" role="tooltip"></div>
+  <div class="toast hidden" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script src="static/static-data.js?v=1"></script>
+  <script src="static/adapter.js?v=1"></script>
+  <script src="static/app.js?v=1"></script>
+</body>
+</html>

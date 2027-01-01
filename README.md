@@ -1,21 +1,21 @@
 <div align="center">
 
 <p align="center">
-  <img src="docs/images/banner.png" alt="Tiny Agentic RL — Single-GPU Long-Horizon Agentic RL on RTX 5090" width="100%" />
+  <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — LLM Post-Training (LoRA SFT -> Online Multi-Turn GRPO) & Live Visual Workbench" width="100%" />
 </p>
 
-**Single-GPU Long-Horizon Agentic RL for Small Language Models: LoRA SFT and Online Multi-Turn GRPO**
+**Single-GPU LLM Post-Training & Long-Horizon Agentic RL: Action-Only LoRA SFT, Online Multi-Turn GRPO (RLVR), and a Full-Stack Remote GPU Workbench**
 
-**English** · [中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)
 
-[![OS](https://img.shields.io/badge/OS-Windows%2010%2F11-1e293b?style=flat-square&labelColor=0f172a)](README.md)
-[![Hardware](https://img.shields.io/badge/GPU-Single%20RTX%205090%2032GB-0f766e?style=flat-square&labelColor=0f172a)](README.md)
-[![Post-Training](https://img.shields.io/badge/Method-LoRA%20SFT%20%E2%86%92%20Online%20GRPO-4f46e5?style=flat-square&labelColor=0f172a)](#architecture)
+[![Live Workbench](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-6366f1?style=flat-square&labelColor=0f172a)](https://nickhuuu.github.io/tiny-agentic-rl/)
+[![Post-Training](https://img.shields.io/badge/Post--Training-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square&labelColor=0f172a)](#core-post-training-stack)
 [![Models](https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square&labelColor=0f172a)](#experimental-results)
-[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean-334155?style=flat-square&labelColor=0f172a)](#experimental-results)
+[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean%20(48.5%25)-334155?style=flat-square&labelColor=0f172a)](#experimental-results)
+[![Hardware](https://img.shields.io/badge/GPU-Single%2032GB%20%7C%20Remote%20GPU-0f766e?style=flat-square&labelColor=0f172a)](DEPLOY.md)
 [![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square&labelColor=0f172a)](LICENSE)
 
-[Overview](#overview) · [Highlights](#highlights) · [Architecture](#architecture) · [Experimental Results](#experimental-results) · [Trajectory Analysis](#trajectory-analysis) · [Quick Start](#quick-start) · [Reproducibility](#reproducibility) · [Limitations & Future Work](#limitations--future-work) · [Report](docs/EXPERIMENT_REPORT.en.md)
+[Overview](#overview) · [Core Post-Training Stack](#core-post-training-stack) · [Live Visual Workbench](#live-visual-workbench) · [Architecture](#architecture) · [Experimental Results](#experimental-results) · [Trajectory Analysis](#trajectory-analysis) · [Quick Start](#quick-start) · [Reproducibility](#reproducibility) · [Report](docs/EXPERIMENT_REPORT.en.md)
 
 </div>
 
@@ -23,12 +23,67 @@
 
 ## Overview
 
-**Tiny Agentic RL** is a single-GPU post-training and evaluation codebase for long-horizon, multi-turn tool-use agents based on small language models (`Qwen3-0.6B` and `Qwen3-1.7B`). It implements a complete **LoRA SFT → Online Multi-Turn GRPO** loop on a single 32 GB consumer GPU (Windows 10/11 + RTX 5090), evaluated via a controlled 2×2 paired study on the frozen **Final-200 Clean** e-commerce benchmark inside **ShopSimulator v2.1** (Reward v3).
+**Tiny Agentic RL** is an end-to-end, single-GPU **LLM post-training** and evaluation platform for long-horizon, multi-turn tool-use agents based on small language models (`Qwen3-0.6B` and `Qwen3-1.7B`). It implements a complete **Action-Only LoRA SFT → Online Multi-Turn GRPO (RLVR)** loop on a single 32 GB GPU, evaluated via a controlled 2×2 paired study on the frozen **Final-200 Clean** e-commerce benchmark inside **ShopSimulator v2.1** (Reward v3), and ships with a **zero-intrusion Web Workbench** ([Launch Online](https://nickhuuu.github.io/tiny-agentic-rl/)) capable of configuring hyperparameters and remotely driving any local or cloud GPU server.
 
-The repository addresses two core research and systems questions:
+The repository addresses three core research and systems goals:
 
-1. **Post-training behavior of small models**: Quantifying how online multi-turn GRPO changes task completion, failure modes, and trajectory length after LoRA SFT establishes tool-call formatting on 0.6B and 1.7B models.
-2. **Minimal single-GPU RL infrastructure**: Running 8,192-token multi-turn rollouts, token-level observation masking, and deterministic terminal reward verification without WSL, vLLM, Ray, bitsandbytes, or checkpoint weight merging.
+1. **Small-Model Post-Training Behavior**: Quantifying how online multi-turn GRPO changes task completion, specification rescue, failure modes, and trajectory length after LoRA SFT establishes tool-call formatting on `0.6B` and `1.7B` models.
+2. **Minimal Single-GPU RL Infrastructure**: Running 8,192-token multi-turn rollouts, token-level observation masking (`-100` / `env_mask`), and deterministic terminal reward verification without WSL, vLLM, Ray, bitsandbytes, or checkpoint weight merging.
+3. **Full-Stack Visual Control & Experiment Tracking**: Exposing 100% of CLI training, self-check, evaluation, real-time `nvidia-smi` GPU telemetry, and horizontal run comparison through an online web workbench connected to any remote GPU backend via FastAPI + SSE.
+
+---
+
+## Core Post-Training Stack
+
+> **Engineering Scope (LLM Post-Training / RLVR / Multi-Turn Agent RL)** — Every capability below corresponds directly to tested production code in [`src/shopping_grpo/`](src/shopping_grpo/) and [`workbench/`](workbench/):
+
+| Post-Training Pillar | Implemented Algorithm & Systems Technique | Primary Outcome / Verification |
+|---|---|---|
+| **Supervised Fine-Tuning (LoRA SFT)** | Action-only `-100` label masking, sliding-window trajectory chunking (`8,192` ctx, single-supervision guarantee), `chunked_nll`, PEFT LoRA (`r=8, α=16` on `q/k/v/o`), BF16 + SDPA + non-reentrant gradient checkpointing | Establishes strict `<tool_call>` schema adherence on Qwen3 (`0.6B`: 34.0%, `1.7B`: 40.0% strict on Final-200) |
+| **Online Multi-Turn Policy Optimization (GRPO / RLVR)** | Custom TRL `GRPOTrainer` `rollout_func`, token-level `env_mask` (`1` policy / `0` env observation), group-relative advantage (`1 task × G=8` rollouts/step), PPO-style clipped objective (`ε=0.2`), reference-free KL option (`β=0`), verifiable deterministic terminal utility (`Reward v3`, zero LLM judge) | `Qwen3-1.7B` improves **40.0% → 48.5%** (`+8.5 pp`, McNemar `p = 0.0033`), mean reward **`+0.143`** (95% CI `[+0.057, +0.229]`), solving **82.9%** of union-solvable tasks |
+| **Interactive Agent Simulator & Protocol** | In-process `ShopSimulator v2.1` via Flask `test_client` (zero port / zero vLLM / zero Ray), SHA-256 verified 19 MB catalog + SQLite multi-field BM25 index, Observation v2 token-budget projector (`1,024` tok), strict JSON tool parser & 3-strike action guard | Deterministic zero-port multi-turn interaction (agent loop cap `max_turns=36`, simulator terminal cap `max_steps=35`) with explicit single-slot lease release & `ShopProtocolError` fault isolation |
+| **Evaluation, Tracking & Visual Workbench** | Zero-overlap 5-split audit (`2,250` disjoint tasks), greedy Final-200 paired evaluation (McNemar exact test, Wilson & 20k Bootstrap 95% CIs), SwanLab integration, zero-intrusion FastAPI + SSE Web Workbench with live GPU telemetry & horizontal run comparison | Automated unit, CLI↔UI full-parameter contract, and FastAPI/SSE tests run in GitHub Actions CI (`pytest`); zero modification to core training code |
+
+**Why Online GRPO (RLVR) instead of Critic-Based PPO or Offline DPO?**
+- **vs. PPO**: Dropping the separate value/critic network saves substantial VRAM and optimization complexity, allowing full 8,192-token multi-turn rollouts on a single 32 GB GPU while normalizing advantages within each `G=8` task group.
+- **vs. Offline DPO**: Multi-turn tool use is inherently interactive—each shop observation depends on the model's on-policy query and click history. Online GRPO samples directly from the live simulator and optimizes against deterministic verifiable terminal rewards (`Reward v3`), avoiding offline distribution shift and LLM-judge reward hacking.
+
+---
+
+## Live Visual Workbench
+
+<div align="center">
+
+**[Launch Live Workbench on GitHub Pages → https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**  
+*Configure all SFT / GRPO / Evaluation parameters online, connect any local or cloud GPU server, and train real models end-to-end.*
+
+</div>
+
+Unlike a read-only static mockup, the hosted workbench at **`https://nickhuuu.github.io/tiny-agentic-rl/`** is an **interactive remote GPU workbench** backed by a zero-intrusion FastAPI bridge ([`workbench/server.py`](workbench/server.py)):
+
+- **Unified 5-Step Cockpit**: `01 Data & Masking` → `02 Model & VRAM Budget` → `03 LoRA SFT` → `04 Online GRPO` → `05 Live Monitor, Experiment Comparison, Final-200 & Trajectory Replay`.
+- **100% Backend CLI Coverage**: Every subcommand (`prepare-env`, `check`, `sft`, `grpo`, `evaluate`) and every hyperparameter in [`src/shopping_grpo/cli.py`](src/shopping_grpo/cli.py) is controllable from the UI (with workbench-recommended defaults aligned to the 1.7B recipe and full override support), hard pre-flight validation (blocking GRPO when `--sft-adapter` is missing or `(batch_size × grad_accum) % num_generations != 0`), and exact PowerShell/Bash CLI export.
+- **Remote Cloud & Local GPU Control**: Connect any CUDA+BF16 GPU server over HTTPS reverse proxy or SSH local tunnel (`ssh -N -L 8765:127.0.0.1:8765`) with mandatory `TUNELAB_TOKEN` protection on non-loopback hosts, Chrome/Edge Private Network Access (`PNA`) support, and `Last-Event-ID` resumable SSE streaming. See [DEPLOY.md](DEPLOY.md).
+- **Task-Manager GPU Telemetry & Local Run Comparison**: Persistent bottom-left live `nvidia-smi` sparkline (utilization, VRAM, temperature, power) plus automatic saving of live SFT / GRPO / Evaluate runs locally under gitignored `outputs/_workbench_runs/*.json` alongside frozen Final-200 reference summaries (`docs/results/final200-summary.json`), supporting overlay live curves, run renaming/notes, hyperparameter diff highlighting, and one-click parameter backfill.
+
+### Workbench Screenshots
+
+> *Note: Screenshots show the current Simplified Chinese workbench UI connected to a local 8 GB RTX 4060 test host (demonstrating live `nvidia-smi` telemetry and the built-in low-VRAM warning for `Qwen3-1.7B` 8K). Benchmark & baseline comparison views display the frozen Final-200 summary until live runs complete. The language switch at the top applies to documentation.*
+
+<p align="center">
+  <img src="docs/images/workbench-grpo.png" alt="Step 04 Online GRPO & Reward v3 Tuning Cockpit with Live GPU Telemetry" width="100%" />
+</p>
+<p align="center"><sub><b>Stage 2 · Online GRPO Tuning Cockpit</b> — High-frequency controls (SFT Adapter, group size G, LR, temperature, KL β, clip ε, batch/accum), deterministic Reward v3 breakdown, and persistent Task-Manager-style live GPU telemetry.</sub></p>
+
+<p align="center">
+  <img src="docs/images/workbench-compare.png" alt="Step 05 Horizontal Experiment Comparison Cockpit with Overlay Convergence Curves and Parameter Diff Matrix" width="100%" />
+</p>
+<p align="center"><sub><b>Horizontal Experiment Comparison</b> — Compact top comparison bar (up to 4 runs), 7:3 overlay convergence chart with transparent cross-stage legends, and automatic hyperparameter diff & best-metric matrix with run renaming/notes.</sub></p>
+
+<p align="center">
+  <img src="docs/images/workbench-benchmark.png" alt="Step 05 Final-200 Paired Statistical Benchmark Cockpit" width="100%" />
+</p>
+<p align="center"><sub><b>Final-200 Benchmark & Paired Statistics Cockpit</b> — 2×2 Wilson 95% CI comparison, 6-pair Bootstrap 95% CI forest plot, McNemar exact test table, local JSON import, and Task #2449 interactive multi-turn replay.</sub></p>
 
 ---
 
@@ -52,13 +107,19 @@ The repository addresses two core research and systems questions:
 </p>
 
 <details>
-<summary>Show text flowchart (Mermaid)</summary>
+<summary>Show text flowchart (Mermaid UML)</summary>
 
 ```mermaid
 flowchart LR
     classDef stage fill:#f8fafc,stroke:#334155,stroke-width:1.4px,color:#0f172a
     classDef accent fill:#eef2ff,stroke:#4f46e5,stroke-width:1.6px,color:#0f172a
     classDef env fill:#f0fdfa,stroke:#0f766e,stroke-width:1.5px,color:#0f172a
+    classDef ui fill:#f5f3ff,stroke:#6366f1,stroke-width:1.5px,color:#0f172a
+
+    UI["Web Workbench (GitHub Pages)<br/>5-Step Cockpit · Live GPU · Run Compare"]:::ui <-->|"HTTPS / SSH Tunnel + Token<br/>Thin FastAPI + Resumable SSE"| API["Zero-Intrusion Bridge<br/>workbench/server.py -> run.py"]:::ui
+    API -.->|"Isolated Subprocess<br/>Zero Core Modification"| B
+    API -.->|"Isolated Subprocess"| C
+    API -.->|"Isolated Subprocess"| E
 
     A["Frozen Splits (Zero Overlap)<br/>SFT 800/200 · GRPO 1000/50<br/>Final-200 Clean"]:::stage --> B["Stage 1: Chunked LoRA SFT<br/>BF16 + LoRA (r=8, alpha=16)<br/>Action-Only Supervision (-100 Mask)"]:::stage
     B --> C["Stage 2: Online Multi-Turn GRPO<br/>TRL GRPOTrainer (rollout_func + env_mask)<br/>1 Task x 8 Rollouts / Step · beta=0"]:::accent
@@ -73,12 +134,13 @@ flowchart LR
 
 | Dimension | Typical Distributed Agent RL Stack | This Single-GPU Architecture |
 |---|---|---|
-| Platform | Multi-GPU Linux / 80–96 GB cluster | Windows 10/11 + single RTX 5090 32 GB |
+| Platform | Multi-GPU Linux / 80–96 GB cluster | Windows 10/11 + single RTX 5090 32 GB (or any remote CUDA GPU via Workbench) |
 | RL Orchestration | Distributed RL engine + Ray | HF Transformers + TRL `GRPOTrainer` (`rollout_func` + `env_mask`) |
 | Rollout Inference | Standalone vLLM server + weight sync | In-process `model.generate()` serial on-policy sampling |
 | Tuning & Memory | Full-parameter or multi-GPU sharding | BF16 + LoRA (`r=8, alpha=16`) + SDPA + gradient checkpointing |
 | Simulator Interface | External HTTP service + worker pool | In-process Flask `test_client` with explicit single-slot lease release |
 | Extra Tooling | WSL / vLLM / Ray / bitsandbytes / merging | None; adapters load directly for GRPO and evaluation |
+| Control & Observability | CLI scripts + manual log parsing | Optional zero-intrusion FastAPI + SSE Web Workbench + persistent run comparison |
 | Environment Assets | External endpoints or mutable data | Embedded 19 MB catalog; SHA-256 verified local SQLite BM25 index |
 
 ### Repository Layout
@@ -90,7 +152,9 @@ tiny-agentic-rl/
 ├── environment.json                # Frozen ShopSimulator v2.1 + Reward v3 SHA-256 manifest
 ├── requirements-training.txt       # Interface-verified training dependency pins
 ├── requirements-simulator.txt      # Embedded simulator runtime dependencies
-├── src/shopping_grpo/
+├── requirements-workbench.txt      # Lightweight FastAPI / Uvicorn web workbench dependencies
+├── DEPLOY.md                       # Local GPU, cloud HTTPS proxy & SSH tunnel deployment guide
+├── src/shopping_grpo/              # Core post-training & evaluation engine (zero-intrusion boundary)
 │   ├── cli.py                      # SFT / GRPO / Evaluate / Check orchestration
 │   ├── data.py                     # Split loading, zero-overlap audit (audit_splits), chunked SFT
 │   ├── protocol.py                 # Qwen3 non-thinking tool transcript codec & strict parser
@@ -98,6 +162,20 @@ tiny-agentic-rl/
 │   ├── simulator.py                # SHA-256 verification, SQLite indexing, in-process Flask client
 │   ├── tracking.py                 # SwanLab experiment tracking callback
 │   └── environment/                # Action guards, Observation v2 projection, Tool v2 mapping
+├── workbench/                      # Thin zero-intrusion FastAPI adapter (subprocesses + SSE + store)
+│   ├── server.py                   # REST API, TUNELAB_TOKEN guard, PNA/CORS, Last-Event-ID SSE
+│   ├── schemas.py                  # Typed Pydantic schemas covering 100% of cli.py arguments
+│   ├── specs.py                    # nvidia-smi GPU telemetry, VRAM estimator, CLI builder & log parser
+│   └── store.py                    # Persistent experiment archive & archived baseline catalog
+├── frontend/                       # Zero-build 5-step Web Workbench (served by FastAPI & GitHub Pages)
+│   ├── index.html                  # Unified 5-step shell
+│   ├── app.css                     # Neutral greyscale + single Indigo design system (dark & light)
+│   ├── adapter.js                  # Same-origin auto-detect, remote HTTPS/SSH transport & VRAM parity
+│   ├── app.js                      # 5-step cockpit, live GPU monitor & horizontal experiment comparison
+│   └── static-data.js              # Frozen repo stats & trajectories exported for GitHub Pages
+├── scripts/
+│   └── export_static_data.py       # Rebuilds frontend/static-data.js from checked-in data & docs
+├── .github/workflows/pages.yml     # Zero-build GitHub Pages deployment workflow
 ├── data/                           # Frozen splits (sft / grpo / evaluation)
 ├── environments/ShopSimulator/     # Embedded ShopSimulator v2.1 and 19 MB compressed catalog
 ├── docs/
@@ -106,9 +184,11 @@ tiny-agentic-rl/
 │   ├── make_figures.py             # Reproducible figure-generation script from checked-in JSON
 │   ├── results/                    # Final-200 evaluation summary JSON
 │   ├── trajectories/               # Verbatim Task #2449 three-stage transcripts
-│   └── images/                     # Documentation figures
+│   └── images/                     # Nano Banana banner, architecture, results & live UI screenshots
 └── tests/
-    └── test_pipeline.py            # CPU unit tests for parser, SFT masks, rollout, and split overlap
+    ├── test_pipeline.py            # CPU unit tests for parser, SFT masks, rollout, and split overlap
+    ├── test_workbench_contract.py  # 100% CLI↔UI parameter parity, VRAM parity & UI static guards
+    └── test_workbench_api.py       # FastAPI auth, PNA, subprocess orchestration, SSE & run store tests
 ```
 
 ---
@@ -174,7 +254,22 @@ The figure above compares three `Qwen3-1.7B` checkpoints on Final-200 **Task #24
 
 ## Quick Start
 
-### 1. Environment Setup & Local Weights
+### Option A. Launch the Visual Workbench (Online or Local GPU)
+
+```powershell
+# 1. Install lightweight web workbench dependencies (inside your training env)
+python -m pip install -r requirements-workbench.txt
+
+# 2. Start the thin FastAPI backend (set TUNELAB_TOKEN when exposing remotely)
+python -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765
+```
+
+- **Same machine**: Open `http://127.0.0.1:8765/` — the UI auto-connects to your local GPU.
+- **Remote cloud GPU**: Open **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**, click **`连接算力`**, and enter your HTTPS backend URL or SSH tunnel (`http://127.0.0.1:8765`) + `TUNELAB_TOKEN`. Full instructions in [DEPLOY.md](DEPLOY.md).
+
+### Option B. Direct CLI Workflow
+
+#### 1. Environment Setup & Local Weights
 
 **Python 3.11** is recommended (`pyproject.toml` requires `>=3.11`). Blackwell GPUs (such as RTX 5090) require a CUDA 12.8+ PyTorch build. Because `run.py` sets `HF_HUB_OFFLINE=1`, `--model` must point to a local directory containing model weights and tokenizer files.
 
@@ -205,7 +300,7 @@ python -X utf8 run.py --model "$ModelPath17" check --audit-sft --cuda-generate -
 
 Base models: [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) · [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) (also available via [ModelScope](https://modelscope.cn/models/Qwen/Qwen3-1.7B)).
 
-### 2. Full Pipeline (Qwen3-1.7B Example)
+#### 2. Full Pipeline (Qwen3-1.7B Example)
 
 `Qwen3-0.6B` uses the identical recipe—replace `$ModelPath17` with `$ModelPath06` and choose separate output directories. To enable SwanLab tracking, drop `--swanlab-mode disabled` (or select `local` / `cloud`) and pass `--swanlab-project`.
 
@@ -235,7 +330,7 @@ python -X utf8 run.py --model "$ModelPath17" evaluate `
   --output outputs/grpo17b-final200.json
 ```
 
-### 3. Smoke Test, Checkpoint Resume & Unit Tests
+#### 3. Smoke Test, Checkpoint Resume & Unit Tests
 
 ```powershell
 # 1-step end-to-end smoke test
@@ -255,7 +350,7 @@ python -X utf8 run.py --model "$ModelPath17" grpo `
   --epochs 1 --max-steps 250 --save-steps 10 `
   --swanlab-mode disabled
 
-# Run CPU unit tests (no GPU required)
+# Run CPU unit, contract, and workbench API tests (no GPU required)
 pytest
 
 # Regenerate both documentation figures from checked-in JSON artefacts (requires matplotlib)

@@ -1,21 +1,21 @@
 <div align="center">
 
 <p align="center">
-  <img src="docs/images/banner.png" alt="Tiny Agentic RL — 单卡 RTX 5090 小参数模型长程 Agentic RL 品牌头图" width="100%" />
+  <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — 单卡大模型后训练（LoRA SFT → 在线多轮 GRPO）与可视化远程训练工作台" width="100%" />
 </p>
 
-**单卡 32 GB GPU 上的小参数模型长程 Agentic RL：LoRA SFT 与在线多轮 GRPO**
+**单卡大模型后训练与长程 Agentic RL：动作掩码 LoRA SFT、在线多轮 GRPO（RLVR）与全栈远程 GPU 可视化工作台**
 
-[English](README.md) · **中文**
+[English](README.md) · **简体中文**
 
-[![OS](https://img.shields.io/badge/OS-Windows%2010%2F11-1e293b?style=flat-square&labelColor=0f172a)](README.zh-CN.md)
-[![Hardware](https://img.shields.io/badge/GPU-Single%20RTX%205090%2032GB-0f766e?style=flat-square&labelColor=0f172a)](README.zh-CN.md)
-[![Post-Training](https://img.shields.io/badge/Method-LoRA%20SFT%20%E2%86%92%20Online%20GRPO-4f46e5?style=flat-square&labelColor=0f172a)](#系统架构)
+[![Live Workbench](https://img.shields.io/badge/在线工作台-GitHub%20Pages-6366f1?style=flat-square&labelColor=0f172a)](https://nickhuuu.github.io/tiny-agentic-rl/)
+[![Post-Training](https://img.shields.io/badge/后训练方法-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square&labelColor=0f172a)](#核心后训练技术栈)
 [![Models](https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square&labelColor=0f172a)](#实验结果)
-[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean-334155?style=flat-square&labelColor=0f172a)](#实验结果)
+[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean%20(48.5%25)-334155?style=flat-square&labelColor=0f172a)](#实验结果)
+[![Hardware](https://img.shields.io/badge/GPU-单卡%2032GB%20%7C%20远程%20GPU-0f766e?style=flat-square&labelColor=0f172a)](DEPLOY.md)
 [![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square&labelColor=0f172a)](LICENSE)
 
-[概述](#概述) · [核心特性](#核心特性) · [系统架构](#系统架构) · [实验结果](#实验结果) · [轨迹案例分析](#轨迹案例分析) · [快速开始](#快速开始) · [可复现性](#可复现性) · [局限性与后续工作](#局限性与后续工作) · [实验报告](docs/EXPERIMENT_REPORT.md)
+[概述](#概述) · [核心后训练技术栈](#核心后训练技术栈) · [可视化训练工作台](#可视化训练工作台) · [系统架构](#系统架构) · [实验结果](#实验结果) · [轨迹案例分析](#轨迹案例分析) · [快速开始](#快速开始) · [可复现性](#可复现性) · [实验报告](docs/EXPERIMENT_REPORT.md)
 
 </div>
 
@@ -23,12 +23,67 @@
 
 ## 概述
 
-**Tiny Agentic RL** 是一个面向小参数语言模型（`Qwen3-0.6B` / `Qwen3-1.7B`）的单卡长程多轮强化学习后训练与评测代码库。项目在单张 32 GB 消费级 GPU（Windows 10/11 + RTX 5090）上实现完整的 **LoRA SFT → 在线多轮 GRPO** 训练闭环，并在内置的交互式电商环境 **ShopSimulator v2.1**（Reward v3）及冻结评测集 **Final-200 Clean** 上开展 2×2 控制变量配对实验。
+**Tiny Agentic RL** 是一个面向小参数语言模型（`Qwen3-0.6B` / `Qwen3-1.7B`）的单卡 **LLM 后训练（Post-Training）** 与评测平台。项目在单张 32 GB GPU 上实现完整的 **动作掩码 LoRA SFT → 在线多轮 GRPO（RLVR）** 训练闭环，并在内置交互式电商环境 **ShopSimulator v2.1**（Reward v3）及冻结评测集 **Final-200 Clean** 上开展 2×2 控制变量配对实验；同时提供**零侵入式 Web 可视化训练工作台**（[在线访问](https://nickhuuu.github.io/tiny-agentic-rl/)），支持线上调参并远程连接任意本机或云端 GPU 服务器直接操控训练与横向对比。
 
-项目聚焦两个核心研究与工程问题：
+项目聚焦三个核心研究与工程问题：
 
-1. **小模型上的后训练收益**：在 SFT 建立多轮工具调用协议后，在线多轮 GRPO 在 0.6B 与 1.7B 模型上的策略改进幅度与行为变化特征。
-2. **单卡轻量化系统实现**：在不依赖 WSL、vLLM、Ray、bitsandbytes 或权重合并的前提下，以极简组件实现进程内多轮采样、环境观察掩码与确定性终局奖励评测。
+1. **小模型后训练收益量化**：在 SFT 建立多轮工具调用协议后，在线多轮 GRPO 在 `0.6B` 与 `1.7B` 模型上的严格成功率、规格修复率与轨迹长度变化特征。
+2. **单卡轻量化 RL 基础设施**：在不依赖 WSL、vLLM、Ray、bitsandbytes 或权重合并的前提下，单进程实现 8,192 长上下文多轮采样、token 级掩码（`-100` / `env_mask`）与确定性终局奖励校验。
+3. **全栈远程控制与实验管理**：通过零侵入 FastAPI + SSE 适配层，将 `cli.py` 全部命令与超参、实时 `nvidia-smi` 显卡监控与持久化实验横向对照整合为开箱即用的 Web 工作台。
+
+---
+
+## 核心后训练技术栈
+
+> **大模型后训练 / RLVR / Multi-Turn Agent RL 工程能力一览**（以下每一项均对应 [`src/shopping_grpo/`](src/shopping_grpo/) 与 [`workbench/`](workbench/) 中的实测代码）：
+
+| 后训练模块 | 关键算法与系统实现 | 核心成效与验证 |
+|---|---|---|
+| **监督微调（LoRA SFT）** | 动作级 `-100` 标签掩码、8,192 上下文滑窗分块（每条动作仅监督一次）、`chunked_nll`、PEFT LoRA（`r=8, α=16`，注入 `q/k/v/o`）、BF16 + SDPA + 非重入梯度检查点 | 在 Qwen3 底座上稳定收敛严格 `<tool_call>` 协议（Final-200 严格成功率：`0.6B` 34.0%，`1.7B` 40.0%） |
+| **在线多轮强化学习（GRPO / RLVR）** | 自定义 TRL `GRPOTrainer` `rollout_func`、token 级 `env_mask`（策略 token 置 `1` / 环境观察置 `0`）、组内相对优势（`1 题 × G=8` 条轨迹/步）、PPO 式比率裁剪（`ε=0.2`）、免参考前向 KL 选项（`β=0`）、确定性可验证终局奖励（`Reward v3`，无 LLM Judge） | `Qwen3-1.7B` 严格成功率从 **40.0% → 48.5%**（`+8.5 pp`，精确 McNemar `p = 0.0033`），平均奖励 **`+0.143`**（95% CI `[+0.057, +0.229]`），覆盖联合可解集 **82.9%** |
+| **交互式环境与 Agent 协议** | 基于 Flask `test_client` 的进程内 `ShopSimulator v2.1`（免端口 / 免 vLLM / 免 Ray）、SHA-256 冻结 19 MB 商品库 + SQLite 多字段 BM25 检索、Observation v2 预算投影（`1,024` tok）、严格 JSON 解析器与 3 次连续违规守卫 | 支持确定性多轮交互（Agent 轮次上限 `max_turns=36`、模拟器终局步数上限 `max_steps=35`）、显式单槽租约释放与 `ShopProtocolError` 异常隔离 |
+| **统计评测与全栈可视化工作台** | 五份切分 SHA-256 防泄露审计（2,250 题零重叠）、Final-200 2×2 配对统计（精确 McNemar、Wilson 与 20,000 次 Bootstrap 95% CI）、SwanLab 追踪、零侵入 FastAPI + SSE Web 工作台（实时显卡监控 + 横向实验对照） | 自动化单元测试、CLI↔前端全参数契约与 FastAPI/SSE 测试均接入 GitHub Actions CI（`pytest`），核心训练代码零改动 |
+
+**为什么选择在线多轮 GRPO（RLVR），而非价值网络 PPO 或离线 DPO？**
+- **相比 PPO**：GRPO 通过同一任务 `G=8` 组采样计算相对优势，省去独立的 Critic 价值网络显存开销，使 8K 长上下文多轮采样得以在单张 32 GB GPU 上跑通；
+- **相比离线 DPO**：多轮工具交互中商店页面反馈强依赖模型当前的 on-policy 查询与点击路径。在线 GRPO 直接在进程内模拟器采样并以确定性可验证规则（`Reward v3`）打分，避免离线分布偏移与 LLM 裁判奖励作弊。
+
+---
+
+## 可视化训练工作台
+
+<div align="center">
+
+**[立即打开在线工作台（GitHub Pages）→ https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**  
+*在线完成全部 SFT / GRPO / 评测调参，远程接入任意本机或云端 GPU 服务器即可直接开训。*
+
+</div>
+
+托管在 **`https://nickhuuu.github.io/tiny-agentic-rl/`** 的站点不是静态展示壳，而是**交互式远程 GPU 训练工作台**（由零侵入薄后端 [`workbench/server.py`](workbench/server.py) 驱动）：
+
+- **统一 5 步驾驶舱**：`01 数据与掩码` → `02 模型与显存` → `03 监督微调 (SFT)` → `04 在线强化 (GRPO)` → `05 监控与基准评测`（实时监控 / 横向实验对照 / Final-200 基准 / Task #2449 轨迹回放）。
+- **100% 后端 CLI 能力覆盖**：全部 5 条子命令（`prepare-env` / `check` / `sft` / `grpo` / `evaluate`）及所有超参均可在界面配置（工作台默认预设对齐 1.7B 主实验方案，所有参数均可自由覆盖），实时校验前置约束（缺 `--sft-adapter` 或 `(batch_size × grad_accum) % G != 0` 自动硬拦截），并支持导出 PowerShell / Bash CLI。
+- **任意云端与本机 GPU 接入**：支持通过 HTTPS 反向代理或 SSH 本地隧道（`ssh -N -L 8765:127.0.0.1:8765`）连接具备 CUDA + BF16 的单卡 GPU 服务器，非回环远程访问强制要求 `TUNELAB_TOKEN` 口令鉴权，内置 Chrome/Edge Private Network Access（PNA）放行与 `Last-Event-ID` 断点续传 SSE。详见 [DEPLOY.md](DEPLOY.md)。
+- **任务管理器级实时显卡监控与本地实验对照**：左下角常驻 `nvidia-smi` 实时利用率/显存/温度微监控卡（点击展开多曲线详情）；每次实机 SFT / GRPO / Evaluate 自动保存在 gitignored 的 `outputs/_workbench_runs/*.json`，可与冻结 Final-200 汇总基线（`docs/results/final200-summary.json`）做横向对照、叠加实机逐 step 收敛曲线、重命名与记录改进备注，以及一键回填参数继续迭代。
+
+### 工作台实机截图
+
+> *说明：以下截图实拍自本机 8 GB RTX 4060 联调环境（展示了实时 `nvidia-smi` 遥测与针对 `Qwen3-1.7B` 8K 的低显存超限预警）；基准与对比视图在完成实机训练前展示仓库冻结的 Final-200 汇总指标。*
+
+<p align="center">
+  <img src="docs/images/workbench-grpo.png" alt="Step 04 在线强化 GRPO 调参驾驶舱与左下角实时显卡监控" width="100%" />
+</p>
+<p align="center"><sub><b>阶段二 · 在线强化 (GRPO) 调参驾驶舱</b> — 高频参数（SFT Adapter、组采样数 G、学习率、温度、KL β、裁剪 ε、微批/累积）直出调节，右侧实时呈现 Reward v3 规则，左下角常驻任务管理器级 GPU 实时监控。</sub></p>
+
+<p align="center">
+  <img src="docs/images/workbench-compare.png" alt="Step 05 横向实验对照驾驶舱：叠加收敛曲线与参数差异矩阵" width="100%" />
+</p>
+<p align="center"><sub><b>横向实验对照驾驶舱</b> — 顶部紧凑对照方案栏（最多 4 组），7:3 宽幅叠加收敛主图与核心收益摘要，下方自动高亮差异超参矩阵，点击方案即可重命名、记录改进备注或一键回填参数。</sub></p>
+
+<p align="center">
+  <img src="docs/images/workbench-benchmark.png" alt="Step 05 Final-200 基准与配对统计驾驶舱" width="100%" />
+</p>
+<p align="center"><sub><b>Final-200 基准与配对统计驾驶舱</b> — 2×2 Wilson 95% 置信区间、6 组 Bootstrap 95% 森林图、McNemar 详表抽屉、本地评测 JSON 导入与 Task #2449 三阶段轨迹回放。</sub></p>
 
 ---
 
@@ -52,13 +107,19 @@
 </p>
 
 <details>
-<summary>展开查看文本流程图（Mermaid）</summary>
+<summary>展开查看文本流程图（Mermaid UML）</summary>
 
 ```mermaid
 flowchart LR
     classDef stage fill:#f8fafc,stroke:#334155,stroke-width:1.4px,color:#0f172a
     classDef accent fill:#eef2ff,stroke:#4f46e5,stroke-width:1.6px,color:#0f172a
     classDef env fill:#f0fdfa,stroke:#0f766e,stroke-width:1.5px,color:#0f172a
+    classDef ui fill:#f5f3ff,stroke:#6366f1,stroke-width:1.5px,color:#0f172a
+
+    UI["Web 工作台（GitHub Pages）<br/>五步驾驶舱 · 实时 GPU · 实验对照"]:::ui <-->|"HTTPS / SSH 隧道 + Token<br/>薄 FastAPI + 断点续传 SSE"| API["零侵入桥接层<br/>workbench/server.py -> run.py"]:::ui
+    API -.->|"独立子进程调用<br/>零修改核心算法"| B
+    API -.->|"独立子进程调用"| C
+    API -.->|"独立子进程调用"| E
 
     A["Frozen Splits (Zero Overlap)<br/>SFT 800/200 · GRPO 1000/50<br/>Final-200 Clean"]:::stage --> B["Stage 1: Chunked LoRA SFT<br/>BF16 + LoRA (r=8, alpha=16)<br/>Action-Only Supervision (-100 Mask)"]:::stage
     B --> C["Stage 2: Online Multi-Turn GRPO<br/>TRL GRPOTrainer (rollout_func + env_mask)<br/>1 Task x 8 Rollouts / Step · beta=0"]:::accent
@@ -73,12 +134,13 @@ flowchart LR
 
 | 架构维度 | 传统多卡分布式 Agent RL 方案 | 本项目单卡轻量架构 |
 |---|---|---|
-| 运行环境 | Linux 多卡 / 80–96 GB 级集群 | Windows 10/11 + 单卡 RTX 5090 32 GB |
+| 运行环境 | Linux 多卡 / 80–96 GB 级集群 | Windows 10/11 + 单卡 RTX 5090 32 GB（或通过工作台接入任意云端 GPU） |
 | RL 训练框架 | 分布式 RL 调度引擎 + Ray | HF Transformers + TRL `GRPOTrainer`（`rollout_func` + `env_mask`） |
 | 采样推理 | 独立 vLLM 推理服务与权重同步 | 进程内 `model.generate()` 串行 on-policy 采样 |
 | 微调与显存控制 | 全参微调或跨卡切分 | BF16 + LoRA（`r=8, alpha=16`）+ SDPA + Gradient Checkpointing |
 | 环境交互 | 独立 HTTP 微服务与端口池 | 进程内 Flask `test_client`，单槽显式租约释放 |
 | 额外依赖 | WSL / vLLM / Ray / bitsandbytes / 模型合并 | 无需上述依赖；训练与评测直接加载 LoRA Adapter |
+| 交互与可观测性 | 纯命令行脚本 + 手工翻日志 | 零侵入 FastAPI + SSE Web 工作台 + 实时显卡监控 + 持久化实验对照 |
 | 环境数据封装 | 外部服务或动态在线接口 | 内置 19 MB 压缩商品库，SHA-256 校验后构建本地 SQLite 索引 |
 
 ### 目录结构
@@ -90,7 +152,9 @@ tiny-agentic-rl/
 ├── environment.json                # ShopSimulator v2.1 + Reward v3 契约与 SHA-256 清单
 ├── requirements-training.txt       # 训练栈接口验证版本清单
 ├── requirements-simulator.txt      # 嵌入式模拟器运行依赖
-├── src/shopping_grpo/
+├── requirements-workbench.txt      # 轻量 Web 工作台依赖（FastAPI / Uvicorn）
+├── DEPLOY.md                       # 本机、云端 HTTPS 代理与 SSH 隧道接入指南
+├── src/shopping_grpo/              # 核心训练与评测算法本体（严格零侵入）
 │   ├── cli.py                      # SFT / GRPO / Evaluate / Check 流程编排
 │   ├── data.py                     # 数据加载、零重叠审计（audit_splits）与滑窗分块 SFT
 │   ├── protocol.py                 # Qwen3 非思考模板工具协议编解码与严格解析
@@ -98,6 +162,20 @@ tiny-agentic-rl/
 │   ├── simulator.py                # 语料校验、SQLite 索引构建与进程内环境封装
 │   ├── tracking.py                 # SwanLab 训练指标回调
 │   └── environment/                # 动作守卫、Observation v2 投影、Tool v2 映射与契约验证
+├── workbench/                      # 零侵入薄 FastAPI 适配层（独立子进程 + SSE + 实验存储）
+│   ├── server.py                   # REST API、TUNELAB_TOKEN 鉴权、PNA/CORS 与 Last-Event-ID SSE
+│   ├── schemas.py                  # 100% 覆盖 cli.py 全部参数的 Pydantic 契约
+│   ├── specs.py                    # nvidia-smi GPU 遥测、显存公式、CLI 构造与指标解析
+│   └── store.py                    # 持久化实验档案库与归档基线目录
+├── frontend/                       # 零构建 5 步 Web 工作台（FastAPI 与 GitHub Pages 共享）
+│   ├── index.html                  # 统一五步工作台入口
+│   ├── app.css                     # 纯中性灰阶 + 单主色 Indigo 设计系统（深浅双主题）
+│   ├── adapter.js                  # 同源自动探测、远程 HTTPS/SSH 传输与显存公式同步
+│   ├── app.js                      # 五步驾驶舱、实时 GPU 监控与横向实验对照逻辑
+│   └── static-data.js              # 由仓库真实数据导出的冻结统计与轨迹包
+├── scripts/
+│   └── export_static_data.py       # 从仓库真实数据重新导出 frontend/static-data.js
+├── .github/workflows/pages.yml     # GitHub Pages 零构建自动部署工作流
 ├── data/                           # 冻结任务切分（sft / grpo / evaluation）
 ├── environments/ShopSimulator/     # 嵌入式 ShopSimulator v2.1 与 19 MB 压缩商品语料
 ├── docs/
@@ -106,9 +184,11 @@ tiny-agentic-rl/
 │   ├── make_figures.py             # 基于真实结果 JSON 的图表生成脚本
 │   ├── results/                    # Final-200 评测汇总 JSON
 │   ├── trajectories/               # Task #2449 三阶段完整轨迹 JSON
-│   └── images/                     # 展示图表
+│   └── images/                     # Nano Banana 头图、架构图、实验结果与实机工作台截图
 └── tests/
-    └── test_pipeline.py            # 协议解析、SFT 掩码、多轮 Rollout 与零重叠单元测试
+    ├── test_pipeline.py            # 协议解析、SFT 掩码、多轮 Rollout 与零重叠单元测试
+    ├── test_workbench_contract.py  # CLI↔前端 100% 参数契约、显存一致性与 UI 静态守卫
+    └── test_workbench_api.py       # FastAPI 鉴权、PNA、子进程控制、SSE 与实验档案测试
 ```
 
 ---
@@ -174,7 +254,22 @@ tiny-agentic-rl/
 
 ## 快速开始
 
-### 1. 环境准备与本地模型配置
+### 方式一：启动可视化训练工作台（本机或远程 GPU）
+
+```powershell
+# 1. 在训练环境中安装轻量 Web 适配层依赖
+python -m pip install -r requirements-workbench.txt
+
+# 2. 启动薄 FastAPI 服务（远程公网暴露时请设置 TUNELAB_TOKEN）
+python -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765
+```
+
+- **本机直接操控**：浏览器打开 `http://127.0.0.1:8765/`，工作台自动探测同源后端并接入实机 GPU 遥测。
+- **线上站点连远程云端 GPU**：打开 **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**，点击右上角 **`连接算力`**，填入你的 HTTPS 代理地址或 SSH 隧道地址（`http://127.0.0.1:8765`）与 `TUNELAB_TOKEN` 即可远程开训。详细部署见 [DEPLOY.md](DEPLOY.md)。
+
+### 方式二：纯命令行（CLI）流水线
+
+#### 1. 环境准备与本地模型配置
 
 推荐使用 **Python 3.11**（`pyproject.toml` 要求 `>=3.11`）。Blackwell 架构 GPU（如 RTX 5090）需要 CUDA 12.8+ 的 PyTorch 构建。`run.py` 默认设置 `HF_HUB_OFFLINE=1`，因此 `--model` 必须指向本地已下载的模型目录。
 
@@ -205,7 +300,7 @@ python -X utf8 run.py --model "$ModelPath17" check --audit-sft --cuda-generate -
 
 模型下载：[Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) · [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B)（国内亦可通过 [ModelScope](https://modelscope.cn/models/Qwen/Qwen3-1.7B) 获取）。
 
-### 2. 训练与评测流水线（以 Qwen3-1.7B 为例）
+#### 2. 训练与评测流水线（以 Qwen3-1.7B 为例）
 
 `Qwen3-0.6B` 使用相同参数，仅替换 `$ModelPath17` 为 `$ModelPath06` 并更改输出目录即可。如需启用 SwanLab 云端追踪，移除 `--swanlab-mode disabled` 或改为 `local` / `cloud` 并指定 `--swanlab-project`。
 
@@ -235,7 +330,7 @@ python -X utf8 run.py --model "$ModelPath17" evaluate `
   --output outputs/grpo17b-final200.json
 ```
 
-### 3. 冒烟验证、断点续训与单元测试
+#### 3. 冒烟验证、断点续训与单元测试
 
 ```powershell
 # 1 步端到端冒烟测试
@@ -255,7 +350,7 @@ python -X utf8 run.py --model "$ModelPath17" grpo `
   --epochs 1 --max-steps 250 --save-steps 10 `
   --swanlab-mode disabled
 
-# 运行 CPU 单元测试（无需 GPU）
+# 运行 CPU 单元测试、前后端契约与 API 回归测试（无需 GPU）
 pytest
 
 # 基于仓库内真实 JSON 重新生成两张展示图表（需安装 matplotlib）
