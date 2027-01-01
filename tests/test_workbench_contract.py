@@ -211,6 +211,27 @@ def test_ten_ui_rules_and_chris_skills_static_guards():
     assert not re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", combined_ui), "检测到装饰性 Emoji"
 
 
+def test_offline_and_no_gpu_states_never_fabricate_hardware_or_curves():
+    """Guard against pretending an unconnected or CPU-only host has an RTX 5090 or live curves."""
+    html = (PROJECT_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    js = (PROJECT_ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
+
+    # index.html initial markup must never hardcode a consumer GPU model name
+    for fake_gpu in ("RTX 5090", "RTX 4090", "RTX 4080", "RTX 4060"):
+        assert fake_gpu not in html, f"index.html 初始 DOM 不应硬编码未探测的显卡型号: {fake_gpu}"
+
+    # Must strictly separate real live GPU from hypothetical VRAM budget tier
+    assert "function getLiveGpu()" in js
+    assert "function getVramBudget()" in js
+    assert "function getGpuProfile()" not in js, "不应将真实显卡探测与离线估算档位混为同一函数"
+    assert "function resetToOfflineState(" in js, "断开/失联必须统一清空残留宿主机状态"
+
+    # Connect sheet and theory sheet must gate hardware claims on liveGpu (not just isLive)
+    assert "未检测到 NVIDIA GPU" in js
+    assert "buildIdleSparkSvg" in js, "离线/无 GPU 监控卡片必须使用平底待机线，不得伪造折线"
+    assert "sbArch" not in js, "禁止把 Final-200 离散基准柱图伪造成左下角监控折线"
+
+
 def test_pages_workflow_and_js_python_vram_parity():
     html = (PROJECT_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     for asset in ("static/app.css", "static/static-data.js", "static/adapter.js", "static/app.js"):

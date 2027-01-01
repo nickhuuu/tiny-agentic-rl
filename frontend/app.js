@@ -70,11 +70,11 @@ const ALL_MODULES = [
   { id: 'down_proj', short: 'down', fixed: false },
 ];
 
-const GPU_PROFILES = [
-  { id: 'rtx5090', name: 'RTX 5090', limit_gb: 32 },
-  { id: 'rtx4090', name: 'RTX 4090', limit_gb: 24 },
-  { id: 'rtx4080', name: 'RTX 4080', limit_gb: 16 },
-  { id: 'rtx4060', name: 'RTX 4060', limit_gb: 8 },
+const VRAM_TIERS = [
+  { id: '32g', short: '32 GB 预算档', optionLabel: '32 GB 显存预算（参考：RTX 5090 / 32G 单卡）', limit_gb: 32 },
+  { id: '24g', short: '24 GB 预算档', optionLabel: '24 GB 显存预算（参考：RTX 4090 / A10）', limit_gb: 24 },
+  { id: '16g', short: '16 GB 预算档', optionLabel: '16 GB 显存预算（参考：RTX 4080 / T4）', limit_gb: 16 },
+  { id: '8g',  short: '8 GB 预算档',  optionLabel: '8 GB 显存预算（参考：RTX 4060）', limit_gb: 8 },
 ];
 
 const STEPS = [
@@ -163,7 +163,7 @@ const STATE = {
   sheetPayload: null,
   activeHelp: null,
   alphaLocked: true,
-  gpuProfileId: 'rtx5090',
+  vramTierId: '32g',
   cliShell: 'ps1',
   cliFocus: 'all',
 
@@ -266,6 +266,7 @@ const STATE = {
     draftUrl: '',
     draftToken: '',
     testing: false,
+    pollFailures: 0,
     feedback: null,
     system: null,
     localModels: [],
@@ -395,16 +396,21 @@ function stopPlayback() {
 
 // ---------------- 显存估算与约束校验 ----------------
 function getSpec() { return ADAPTER.MODEL_SPECS[STATE.config.model_id] || ADAPTER.MODEL_SPECS['qwen3-1.7b']; }
-function getGpuProfile() {
+function getLiveGpu() {
   const liveGpu = STATE.conn.system?.gpu;
-  if (STATE.conn.mode === 'live' && liveGpu?.available) {
-    return { id: 'live', name: liveGpu.name, limit_gb: Number(liveGpu.vram_total_gb || 32), live: liveGpu };
+  return (STATE.conn.mode === 'live' && liveGpu?.available) ? liveGpu : null;
+}
+function getVramBudget() {
+  const liveGpu = getLiveGpu();
+  if (liveGpu) {
+    return { isLiveGpu: true, name: liveGpu.name, short: liveGpu.name, limit_gb: Number(liveGpu.vram_total_gb || 32), live: liveGpu };
   }
-  return GPU_PROFILES.find(g => g.id === STATE.gpuProfileId) || GPU_PROFILES[0];
+  const tier = VRAM_TIERS.find(t => t.id === STATE.vramTierId) || VRAM_TIERS[0];
+  return { isLiveGpu: false, name: null, short: tier.short, limit_gb: tier.limit_gb, live: null };
 }
 function getEstimatePayload(forStage = (STATE.stage === '03' ? 'sft' : 'grpo')) {
   const c = STATE.config;
-  const gpu = getGpuProfile();
+  const budget = getVramBudget();
   return {
     model_id: c.model_id,
     context_tokens: Number(c.context_tokens) || 8192,
@@ -412,7 +418,7 @@ function getEstimatePayload(forStage = (STATE.stage === '03' ? 'sft' : 'grpo')) 
     batch_size: forStage === 'sft' ? (Number(c.sft_batch_size) || 1) : (Number(c.grpo_batch_size) || 1),
     beta: Number(c.beta) || 0.0,
     stage: forStage,
-    gpu_limit_gb: gpu.limit_gb,
+    gpu_limit_gb: budget.limit_gb,
   };
 }
 function estimateVram(forStage = (STATE.stage === '03' ? 'sft' : 'grpo'), noCkptHypothetical = false) {
@@ -548,6 +554,28 @@ function buildCli(focus = STATE.cliFocus) {
 }
 
 // ---------------- 后端通信、SSE 实时流与任务操控 ----------------
+function resetToOfflineState(feedback = null) {
+  TRANSPORT.disconnect();
+  clearInterval(pollTimer);
+  pollTimer = null;
+  STATE.conn.mode = 'offline';
+  STATE.conn.pollFailures = 0;
+  STATE.conn.system = null;
+  STATE.conn.localModels = [];
+  STATE.conn.localAdapters = [];
+  STATE.conn.runs = [];
+  STATE.conn.jobs = [];
+  STATE.conn.evaluations = [];
+  STATE.conn.feedback = feedback;
+  STATE.live.job = { running: false, job_id: null, command: null, stage: 'idle', stage_label: '空闲', step_count: 0, last_error: null };
+  STATE.live.logs = [];
+  STATE.live.metrics = [];
+  STATE.live.gpuHistory = [];
+  STATE.live.experiments = (STATE.data && STATE.data.archived_experiments)
+    || (window.__TINY_AGENTIC_RL_STATIC__ && window.__TINY_AGENTIC_RL_STATIC__.archived_experiments)
+    || [];
+}
+
 async function syncBackendState(silent = true) {
   if (TRANSPORT.mode !== 'live') return;
   try {
@@ -557,6 +585,7 @@ async function syncBackendState(silent = true) {
       TRANSPORT.request('/api/evaluations'),
       TRANSPORT.request('/api/experiments'),
     ]);
+    STATE.conn.pollFailures = 0;
     STATE.conn.system = sys;
     STATE.conn.localModels = sys.local_models || [];
     STATE.conn.localAdapters = sys.local_adapters || [];
@@ -566,6 +595,8 @@ async function syncBackendState(silent = true) {
     STATE.live.job = sys.job || STATE.live.job;
     if (Array.isArray(sys.gpu_history) && sys.gpu_history.length) {
       STATE.live.gpuHistory = sys.gpu_history;
+    } else if (!sys.gpu?.available) {
+      STATE.live.gpuHistory = [];
     }
     if (Array.isArray(expData?.experiments) && expData.experiments.length) {
       STATE.live.experiments = expData.experiments;
@@ -575,10 +606,17 @@ async function syncBackendState(silent = true) {
     }
     renderSidebar();
     renderTopbar();
-    if (STATE.sheet === 'telemetry_detail') renderSheet();
+    if (STATE.sheet === 'telemetry_detail' || STATE.sheet === 'connect' || STATE.sheet === 'theory') renderSheet();
     if (STATE.stage === '05' && (STATE.ui.s5Tab === 'monitor' || STATE.ui.s5Tab === 'compare')) renderMain();
   } catch (err) {
-    if (!silent) showToast(`状态刷新失败：${err.message}`);
+    STATE.conn.pollFailures += 1;
+    if (STATE.conn.pollFailures >= 2) {
+      resetToOfflineState({ type: 'warn', text: `与后端连接已中断（${err.message}），已切回未连接状态。` });
+      showToast('与后端连接已中断，已切回未连接状态');
+      renderAll();
+    } else if (!silent) {
+      showToast(`状态刷新失败：${err.message}`);
+    }
   }
 }
 
@@ -705,14 +743,17 @@ async function connectRemote(rawUrl, rawToken) {
     const sys = await TRANSPORT.connect(rawUrl, rawToken);
     STATE.conn.testing = false;
     await activateLiveMode(sys);
-    STATE.conn.feedback = { type: 'ok', text: `已接入 ${sys.gpu?.available ? sys.gpu.name : '远程主机'}` };
-    showToast(`已接入算力后端`);
+    if (sys.gpu?.available) {
+      STATE.conn.feedback = { type: 'ok', text: `已接入实机 GPU：${sys.gpu.name}（${sys.gpu.vram_total_gb} GB）` };
+      showToast(`已接入算力后端 · ${sys.gpu.name}`);
+    } else {
+      STATE.conn.feedback = { type: 'warn', text: `已连接后端服务，但未检测到 NVIDIA GPU（${sys.gpu?.error || 'nvidia-smi 不可用'}）。` };
+      showToast('已连后端（未检测到 NVIDIA GPU）');
+    }
     renderAll();
   } catch (err) {
     STATE.conn.testing = false;
-    STATE.conn.mode = 'offline';
-    STATE.conn.system = null;
-    STATE.conn.feedback = { type: 'warn', text: `连接未成功：${err.message}。可使用 CLI 面板直接复制命令在本机运行。` };
+    resetToOfflineState({ type: 'warn', text: `连接未成功：${err.message}。可使用 CLI 面板直接复制命令在本机运行。` });
     renderAll();
   }
 }
@@ -796,6 +837,14 @@ function buildMiniSparkSvg(values, minV, maxV, idPrefix = 'sp') {
   `;
 }
 
+function buildIdleSparkSvg() {
+  return `
+    <svg viewBox="0 0 180 34" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">
+      <line x1="2" y1="24" x2="178" y2="24" stroke="var(--divider-strong)" stroke-width="1.2" stroke-dasharray="4 4"/>
+    </svg>
+  `;
+}
+
 // ---------------- 侧栏、顶栏与底栏 ----------------
 function renderSidebar() {
   const rail = document.getElementById('stepRail');
@@ -819,9 +868,12 @@ function renderSidebar() {
     renderAll();
   }));
 
-  const gpu = getGpuProfile();
+  const isLive = STATE.conn.mode === 'live';
+  const budget = getVramBudget();
   const denom = Math.max(est.limit_gb, est.total_gb);
-  const headText = gpu.live ? `${gpu.name}` : `参考估算 · ${gpu.name}`;
+  const headText = budget.isLiveGpu
+    ? budget.name
+    : (isLive ? `无 GPU · ${budget.short}` : `显存预算 · 未连接`);
   document.getElementById('gpuLabelHead').textContent = headText;
   document.getElementById('gpuUsedVal').textContent = est.total_gb.toFixed(1);
   document.getElementById('gpuLimitVal').textContent = `/ ${est.limit_gb} GB`;
@@ -837,11 +889,11 @@ function renderSidebar() {
   document.getElementById('segModel').style.width = `${(est.model_gb / denom) * 100}%`;
   document.getElementById('segTrain').style.width = `${((est.opt_gb + est.act_gb) / denom) * 100}%`;
   document.getElementById('segSys').style.width = `${(est.sys_gb / denom) * 100}%`;
-  document.getElementById('gpuVerdict').textContent = gpu.live
-    ? `实机占用 ${gpu.live.vram_used_gb} GB · ${gpu.live.temp_c}°C`
-    : est.verdict;
+  document.getElementById('gpuVerdict').textContent = budget.isLiveGpu
+    ? `实机占用 ${budget.live.vram_used_gb} GB · ${budget.live.temp_c}°C`
+    : (isLive ? `未检测到 NVIDIA GPU · 按 ${est.limit_gb} GB 档估算` : `离线按 ${est.limit_gb} GB 预算档估算 · 未连实机`);
 
-  // 左下角任务管理器级实时显卡 & 收敛微监控卡
+  // 左下角任务管理器级实时显卡 & 收敛微监控卡（绝不在离线态伪造折线）
   const teleBtn = document.getElementById('sidebarMonitorBtn');
   const teleTitle = document.getElementById('teleTitle');
   const teleMetric = document.getElementById('teleMetric');
@@ -852,7 +904,7 @@ function renderSidebar() {
 
   const metrics = STATE.live.metrics || [];
   const gpuHist = STATE.live.gpuHistory || [];
-  teleBtn.classList.toggle('is-live', STATE.conn.mode === 'live' || STATE.live.job.running);
+  teleBtn.classList.toggle('is-live', budget.isLiveGpu || STATE.live.job.running);
 
   if (metrics.length > 0) {
     const useReward = metrics.some(m => m.reward !== undefined);
@@ -864,22 +916,26 @@ function renderSidebar() {
     teleMetric.textContent = useReward ? `R ${last >= 0 ? '+' : ''}${last.toFixed(2)}` : `Loss ${last.toFixed(3)}`;
     teleSpark.innerHTML = buildMiniSparkSvg(vals, minV, maxV, 'sbConv');
     teleSub.textContent = `Step ${metrics.length} · 点击展开`;
-    teleExtra.textContent = gpu.live ? `${gpu.live.util_pct}%` : '';
-  } else if (STATE.conn.mode === 'live' && gpu.live) {
-    const utils = gpuHist.length ? gpuHist.map(p => Number(p.util_pct || 0)) : [Number(gpu.live.util_pct || 0)];
+    teleExtra.textContent = budget.isLiveGpu ? `${budget.live.util_pct}%` : '';
+  } else if (budget.isLiveGpu) {
+    const utils = gpuHist.length ? gpuHist.map(p => Number(p.util_pct || 0)) : [Number(budget.live.util_pct || 0)];
     teleTitle.textContent = 'GPU 实时监控';
-    teleMetric.textContent = `${gpu.live.util_pct}%`;
+    teleMetric.textContent = `${budget.live.util_pct}%`;
     teleSpark.innerHTML = buildMiniSparkSvg(utils, 0, 100, 'sbGpu');
-    teleSub.textContent = `${gpu.live.vram_used_gb} / ${gpu.live.vram_total_gb} GB`;
-    teleExtra.textContent = `${gpu.live.temp_c}°C`;
+    teleSub.textContent = `${budget.live.vram_used_gb} / ${budget.live.vram_total_gb} GB`;
+    teleExtra.textContent = `${budget.live.temp_c}°C`;
+  } else if (isLive) {
+    teleTitle.textContent = 'GPU 实时监控';
+    teleMetric.textContent = '无 GPU';
+    teleSpark.innerHTML = buildIdleSparkSvg();
+    teleSub.textContent = '已连后端 · 未检测到显卡';
+    teleExtra.textContent = '';
   } else {
-    const f2 = STATE.data?.final200?.configs || [];
-    const rates = f2.length ? f2.map(c => Number(c.strict_rate || 0) * 100) : [34, 39, 40, 48.5];
-    teleTitle.textContent = 'Final-200 基线';
-    teleMetric.textContent = '48.5%';
-    teleSpark.innerHTML = buildMiniSparkSvg(rates, 25, 55, 'sbArch');
-    teleSub.textContent = '未连接 GPU · 点击查看';
-    teleExtra.textContent = '2×2';
+    teleTitle.textContent = 'GPU 实时监控';
+    teleMetric.textContent = '未连接';
+    teleSpark.innerHTML = buildIdleSparkSvg();
+    teleSub.textContent = '未连接 GPU · 点击接入';
+    teleExtra.textContent = '';
   }
 }
 
@@ -899,9 +955,12 @@ function renderTopbar() {
     jobTag.textContent = '';
   }
 
+  const liveGpu = getLiveGpu();
   const connBtn = document.getElementById('topConnectBtn');
-  connBtn.classList.toggle('is-live', STATE.conn.mode === 'live');
-  document.getElementById('topConnectText').textContent = STATE.conn.mode === 'live' ? '已连后端' : '连接算力';
+  connBtn.classList.toggle('is-live', STATE.conn.mode === 'live' && !!liveGpu);
+  document.getElementById('topConnectText').textContent = STATE.conn.mode === 'live'
+    ? (liveGpu ? '已连 GPU' : '已连后端 (无GPU)')
+    : '连接算力';
   document.getElementById('topCliBtn').classList.toggle('active', STATE.sheet === 'cli');
   document.getElementById('topHistBtn').classList.toggle('active', STATE.sheet === 'history');
 
@@ -920,11 +979,12 @@ function renderActionBar() {
   const isLive = STATE.conn.mode === 'live';
   const running = STATE.live.job.running;
 
+  const budget = getVramBudget();
   const left = document.getElementById('actionLeft');
   left.innerHTML = `
     ${prev ? `<button class="icon-btn" id="prevStepBtn" type="button" title="上一步：${prev.name}" aria-label="上一步">${ICON.arrowLeft}</button>` : ''}
     <span class="txt-meta mono muted">${esc(spec.label)}</span>
-    <span class="txt-meta mono subtle">峰值估算 ${est.total_gb.toFixed(1)} GB</span>
+    <span class="txt-meta mono subtle">${budget.isLiveGpu ? `峰值估算 ${est.total_gb.toFixed(1)} / ${est.limit_gb} GB` : `离线估算 ${est.total_gb.toFixed(1)} GB (${est.limit_gb}G 档)`}</span>
   `;
   left.querySelector('#prevStepBtn')?.addEventListener('click', () => {
     stopPlayback();
@@ -986,7 +1046,7 @@ function renderSheet() {
     connect: '算力后端连接',
     cli: 'CLI 运行命令导出',
     history: '实验配方与实机记录',
-    theory: '显存拆解与硬件档位',
+    theory: '显存拆解与预算档位',
     telemetry_detail: '显卡实时遥测与收敛监控',
     compare_manage: '管理对比方案',
     exp_detail: '实验档案',
@@ -1002,12 +1062,17 @@ function renderSheet() {
   let body = '';
 
   if (STATE.sheet === 'connect') {
+    const liveGpu = getLiveGpu();
     const remoteCmd = `export TUNELAB_TOKEN="rl-$(openssl rand -hex 6)"\npython -m uvicorn workbench.server:app --host 0.0.0.0 --port 8765`;
     const sshCmd = `ssh -N -L 8765:127.0.0.1:8765 user@your-gpu-host`;
+    const connStateLabel = isLive ? (liveGpu ? '已连实机 GPU' : '已连后端 (无 GPU)') : '未连接后端';
+    const gpuHwLabel = liveGpu
+      ? `${liveGpu.name} (${liveGpu.vram_total_gb} GB)`
+      : (isLive ? '未检测到 NVIDIA GPU' : '未连接');
     body = `
       <div class="stat-grid-2">
-        <div class="stat-tile"><span class="txt-meta subtle">连接状态</span><span class="txt-body">${isLive ? '实时连接' : '未连接 GPU'}</span></div>
-        <div class="stat-tile"><span class="txt-meta subtle">GPU 硬件</span><span class="txt-body">${esc(getGpuProfile().name)}</span></div>
+        <div class="stat-tile"><span class="txt-meta subtle">连接状态</span><span class="txt-body">${esc(connStateLabel)}</span></div>
+        <div class="stat-tile"><span class="txt-meta subtle">GPU 硬件</span><span class="txt-body">${esc(gpuHwLabel)}</span></div>
       </div>
       <div class="field-row">
         <label class="txt-meta muted" for="shUrl">后端地址（留空即探测当前同源服务）</label>
@@ -1036,7 +1101,7 @@ function renderSheet() {
             <div class="field-head"><span class="txt-meta muted">SSH 本地端口转发</span><button class="icon-btn" id="shCopySsh" type="button" aria-label="复制隧道命令">${ICON.copy}</button></div>
             <div class="obs-box">${esc(sshCmd)}</div>
           </div>
-        ` : ''}
+        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
       </div>
     `;
   } else if (STATE.sheet === 'cli') {
@@ -1103,17 +1168,21 @@ function renderSheet() {
       `)}
     `;
   } else if (STATE.sheet === 'theory') {
+    const liveGpu = getLiveGpu();
     const estOn = estimateVram('grpo', false);
     const estOff = estimateVram('grpo', true);
     body = `
-      ${!isLive ? `
+      ${liveGpu ? `
+        <div class="feedback-box ok">已实时读取宿主机 GPU：${esc(liveGpu.name)}（${liveGpu.vram_total_gb} GB）</div>
+      ` : `
+        ${isLive ? `<div class="feedback-box warn">已连接后端，但未检测到 NVIDIA GPU（${esc(STATE.conn.system?.gpu?.error || 'nvidia-smi 不可用')}）；下方仅用于离线显存规划。</div>` : `<div class="feedback-box">当前未连接实机 GPU。以下显存拆解基于你选择的目标显存预算档计算，并非本机硬件检测结果。</div>`}
         <div class="field-row">
-          <span class="txt-meta muted">参考显卡档位（离线估算）</span>
+          <span class="txt-meta muted">目标显存预算档（离线规划估算）</span>
           <select class="select" id="shGpuPick">
-            ${GPU_PROFILES.map(g => `<option value="${g.id}" ${STATE.gpuProfileId === g.id ? 'selected' : ''}>${g.name} · ${g.limit_gb} GB</option>`).join('')}
+            ${VRAM_TIERS.map(t => `<option value="${t.id}" ${STATE.vramTierId === t.id ? 'selected' : ''}>${t.optionLabel}</option>`).join('')}
           </select>
         </div>
-      ` : `<div class="feedback-box ok">已实时读取宿主机 GPU：${esc(getGpuProfile().name)}（${getGpuProfile().limit_gb} GB）</div>`}
+      `}
       <div class="stat-grid-2 tnum">
         <div class="stat-tile"><span class="txt-meta subtle">BF16 权重</span><span class="txt-body mono">${estOn.model_gb.toFixed(2)} GB</span></div>
         <div class="stat-tile"><span class="txt-meta subtle">LoRA 优化器</span><span class="txt-body mono">${estOn.opt_gb.toFixed(2)} GB</span></div>
@@ -1140,7 +1209,7 @@ function renderSheet() {
         <span class="txt-meta muted">Step A · 初始化 ShopSimulator 商品检索索引 (prepare-env)</span>
         <div class="stat-grid-2">
           <div class="stat-tile"><span class="txt-meta subtle">环境版本</span><span class="txt-meta mono">${esc(env.environment_version)}</span></div>
-          <div class="stat-tile"><span class="txt-meta subtle">本地索引状态</span><span class="txt-meta">${isLive ? (idxOk ? '已构建' : '未构建') : '离线模式'}</span></div>
+          <div class="stat-tile"><span class="txt-meta subtle">本地索引状态</span><span class="txt-meta">${isLive ? (idxOk ? '已构建' : '未构建') : '未连接后端'}</span></div>
         </div>
         <button class="btn btn-secondary" id="shPrepEnvBtn" type="button" ${running ? 'disabled' : ''}>${isLive ? '运行 prepare-env 构建索引' : '导出 prepare-env 命令'}</button>
       </div>
@@ -1177,7 +1246,7 @@ function renderSheet() {
             `).join('')}
           </div>
         </div>
-      ` : ''}
+      ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
       <div class="field-row"><span class="txt-meta muted">本地模型目录 (--model)</span><input class="input mono" id="sh-model_path" type="text" value="${esc(c.model_path)}" /></div>
       <div class="field-row">
         <span class="txt-meta muted">分词器后端 (--tokenizer-backend)</span>
@@ -1259,7 +1328,7 @@ function renderSheet() {
             <button class="tool-btn" data-ev-ad="" type="button">底座零样本</button>
             ${adapters.slice(0, 4).map(a => `<button class="tool-btn mono" data-ev-ad="${esc(a.path)}" type="button">${esc(a.name)}</button>`).join('')}
           </div>
-        ` : ''}
+        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
       </div>
       <label class="row-switch">
         <span>启用随机采样解码 (--do-sample，关闭即确定性贪婪)</span>
@@ -1292,7 +1361,7 @@ function renderSheet() {
           </div>
         </div>
         <div class="card-divider"></div>
-      ` : ''}
+      ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
       <div class="feedback-box">支持上传 <span class="mono">run.py evaluate --output *.json</span> 生成的本地评测文件，与归档基准严格区分展示。</div>
       <input class="hidden" id="evalFileInput" type="file" accept=".json,application/json" />
       <button class="btn btn-primary" id="pickJsonBtn" type="button">${ICON.upload} 选择本地评测 JSON</button>
@@ -1369,7 +1438,7 @@ function renderSheet() {
 
     body = `
       <div class="stat-grid-2 tnum">
-        <div class="stat-tile"><span class="txt-meta subtle">GPU 核心利用率</span><span class="txt-title mono txt-accent">${gpu?.available ? `${gpu.util_pct}%` : '离线'}</span></div>
+        <div class="stat-tile"><span class="txt-meta subtle">GPU 核心利用率</span><span class="txt-title mono ${gpu?.available ? 'txt-accent' : ''}">${gpu?.available ? `${gpu.util_pct}%` : (isLive ? '无 GPU' : '未连接')}</span></div>
         <div class="stat-tile"><span class="txt-meta subtle">实机显存占用</span><span class="txt-title mono">${gpu?.available ? `${gpu.vram_used_gb} / ${gpu.vram_total_gb} GB` : '--'}</span></div>
         <div class="stat-tile"><span class="txt-meta subtle">核心温度</span><span class="txt-title mono">${gpu?.available ? `${gpu.temp_c}°C` : '--'}</span></div>
         <div class="stat-tile"><span class="txt-meta subtle">实时功耗</span><span class="txt-title mono">${gpu?.power_w != null ? `${gpu.power_w} W` : '--'}</span></div>
@@ -1384,7 +1453,9 @@ function renderSheet() {
           <div class="field-head"><span class="txt-meta muted">实机显存占用曲线</span><span class="txt-meta mono subtle">${gpu.vram_pct}%</span></div>
           ${makeAreaChart(vrams, 0, Math.max(1, gpu.vram_total_gb), 'G', 'tmVramGrad')}
         </div>
-      ` : `<div class="feedback-box">未连接实机 GPU 后端。接入本机或云端 GPU 后，此处将以 3 秒频率实时刷新任务管理器级显卡曲线。</div>`}
+      ` : (isLive
+        ? `<div class="feedback-box warn">已连接后端服务，但宿主机未检测到 NVIDIA GPU（${esc(gpu?.error || 'nvidia-smi 不可用')}）。</div>`
+        : `<div class="feedback-box">当前未连接 GPU 后端。接入本机或云端 GPU 服务后，此处将以 3 秒频率实时刷新任务管理器级显卡曲线。</div>`)}
 
       <div class="card-divider"></div>
       <div class="field-row">
@@ -1393,7 +1464,9 @@ function renderSheet() {
       </div>
 
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" id="shTeleToMon" type="button" style="flex:1;">前往实时监控页</button>
+        ${isLive
+          ? `<button class="btn btn-primary" id="shTeleToMon" type="button" style="flex:1;">前往实时监控页</button>`
+          : `<button class="btn btn-primary" id="shTeleToConn" type="button" style="flex:1;">前往连接算力</button>`}
         <button class="btn btn-secondary" id="shTeleToCmp" type="button">横向实验对照</button>
       </div>
     `;
@@ -1496,7 +1569,7 @@ function renderSheet() {
     t?.addEventListener('input', e => { STATE.conn.draftToken = e.target.value; });
     el.querySelector('#shEyeTok')?.addEventListener('click', () => { STATE.ui.connShowTok = !STATE.ui.connShowTok; renderSheet(); });
     el.querySelector('#shConnBtn')?.addEventListener('click', () => connectRemote(u?.value, t?.value));
-    el.querySelector('#shDiscBtn')?.addEventListener('click', () => { TRANSPORT.disconnect(); STATE.conn.mode = 'offline'; STATE.conn.system = null; clearInterval(pollTimer); showToast('已断开后端连接'); renderAll(); });
+    el.querySelector('#shDiscBtn')?.addEventListener('click', () => { resetToOfflineState(null); showToast('已断开后端连接'); renderAll(); });
     el.querySelector('#shToCliBtn')?.addEventListener('click', () => { STATE.sheet = 'cli'; renderAll(); });
     el.querySelector('#shCmdToggle')?.addEventListener('click', () => { STATE.ui.connCmdsOpen = !STATE.ui.connCmdsOpen; renderSheet(); });
     el.querySelector('#shCopyRemote')?.addEventListener('click', () => copyText(`export TUNELAB_TOKEN="rl-$(openssl rand -hex 6)"\npython -m uvicorn workbench.server:app --host 0.0.0.0 --port 8765`, '已复制云端启动命令'));
@@ -1521,7 +1594,7 @@ function renderSheet() {
     el.querySelector('#shHistClose')?.addEventListener('click', closeSheet);
     el.querySelector('#shHistToConn')?.addEventListener('click', () => { STATE.sheet = 'connect'; renderAll(); });
   } else if (STATE.sheet === 'theory') {
-    el.querySelector('#shGpuPick')?.addEventListener('change', e => { STATE.gpuProfileId = e.target.value; renderAll(); });
+    el.querySelector('#shGpuPick')?.addEventListener('change', e => { STATE.vramTierId = e.target.value; renderAll(); });
   } else if (STATE.sheet === 'env_check') {
     el.querySelector('#ctrl-audit_sft')?.addEventListener('change', e => { STATE.config.audit_sft = e.target.checked; });
     el.querySelector('#ctrl-cuda_generate')?.addEventListener('change', e => { STATE.config.cuda_generate = e.target.checked; });
@@ -1611,6 +1684,7 @@ function renderSheet() {
     });
   } else if (STATE.sheet === 'telemetry_detail') {
     el.querySelector('#shTeleToMon')?.addEventListener('click', () => { STATE.stage = '05'; STATE.ui.s5Tab = 'monitor'; closeSheet(); renderAll(); });
+    el.querySelector('#shTeleToConn')?.addEventListener('click', () => { STATE.sheet = 'connect'; renderAll(); });
     el.querySelector('#shTeleToCmp')?.addEventListener('click', () => { STATE.stage = '05'; STATE.ui.s5Tab = 'compare'; closeSheet(); renderAll(); });
   } else if (STATE.sheet === 'compare_manage') {
     el.querySelectorAll('[data-mgr-toggle]').forEach(b => b.addEventListener('click', () => {
@@ -1833,7 +1907,7 @@ function renderStep01(root) {
                   <span class="txt-meta mono subtle">${maskMode === 'sft' ? 'label = -100' : 'env_mask = 0'} · ${t.obsEff} tok</span>
                 </div>
               </div>
-            ` : ''}
+            ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
           `).join('')}
         </div>
 
@@ -1842,7 +1916,7 @@ function renderStep01(root) {
             <span>${STATE.ui.s1OpenAllTurns ? '收起其余轮次' : `展开全部 ${turns.length} 轮交互`}</span>
             <span>${STATE.ui.s1OpenAllTurns ? '收起' : '展开'}</span>
           </button>
-        ` : ''}
+        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
       </section>
     </div>
   `;
@@ -1871,7 +1945,7 @@ function renderStep01(root) {
 
 // ==================== Step 02: 模型与显存 ====================
 function renderStep02(root) {
-  const c = STATE.config, spec = getSpec(), est = estimateVram('grpo'), gpu = getGpuProfile();
+  const c = STATE.config, spec = getSpec(), est = estimateVram('grpo'), budget = getVramBudget();
   const promptPct = (320 / c.context_tokens) * 100;
   const obsPct = (Math.min(c.context_tokens - 600, c.observation_tokens * 5) / c.context_tokens) * 100;
   const actPct = (Math.min(c.context_tokens - 320, c.turn_tokens * 8) / c.context_tokens) * 100;
@@ -1898,10 +1972,10 @@ function renderStep02(root) {
         <div class="kpi-val-row"><span class="txt-display">${c.max_turns}</span><span class="txt-meta muted">单轮上限 ${c.turn_tokens} tok</span></div>
       </div>
       <div class="kpi-card">
-        <span class="txt-meta subtle">预估峰值显存</span>
+        <span class="txt-meta subtle">${budget.isLiveGpu ? '预估峰值显存' : '预估峰值显存 (离线估算)'}</span>
         <div class="kpi-val-row">
           <span class="txt-display ${est.status === 'oom' ? 'txt-err' : (est.status === 'tight' ? 'txt-warn' : 'txt-accent')}">${est.total_gb.toFixed(1)} GB</span>
-          <span class="txt-meta muted">${esc(gpu.name)}</span>
+          <span class="txt-meta muted">${esc(budget.isLiveGpu ? budget.name : `假设 ${budget.limit_gb} GB 档`)}</span>
         </div>
       </div>
     </div>
@@ -1917,7 +1991,7 @@ function renderStep02(root) {
           ${Object.values(ADAPTER.MODEL_SPECS).map(m => {
             const active = c.model_id === m.id;
             const mEst = estimateVramForModel(m.id);
-            const pct = Math.min(100, (mEst.total_gb / gpu.limit_gb) * 100);
+            const pct = Math.min(100, (mEst.total_gb / budget.limit_gb) * 100);
             return `
               <button class="row-option ${active ? 'active' : ''}" data-model="${m.id}" type="button">
                 <div class="row-option-main">
@@ -2210,7 +2284,7 @@ function renderStep04(root) {
           <div class="mask-head"><span class="txt-body txt-err">启动前需满足 GRPO 参数约束</span><span class="status-tag err">已拦截</span></div>
           ${errs.map(e => `<div class="txt-meta txt-err">${esc(e)}</div>`).join('')}
         </div>
-      ` : ''}
+      ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
     </div>
 
     <div class="grid-2">
@@ -2227,7 +2301,7 @@ function renderStep04(root) {
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${adapters.slice(0, 3).map(a => `<button class="tool-btn mono" data-pick-sft="${esc(a.path)}" type="button">${esc(a.name)}</button>`).join('')}
             </div>
-          ` : ''}
+          ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
         </div>
 
         <div class="field-row">
@@ -2583,7 +2657,7 @@ function renderS5Compare(root, headerHtml) {
               </span>
             `).join('')}
           </div>
-        ` : ''}
+        ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
 
         ${chartBody}
       </section>
@@ -2760,8 +2834,8 @@ function renderS5Monitor(root, headerHtml) {
       <div class="kpi-card">
         <span class="txt-meta subtle">宿主机 GPU 遥测</span>
         <div class="kpi-val-row">
-          <span class="txt-title mono">${gpu?.available ? `${gpu.vram_used_gb} / ${gpu.vram_total_gb} GB` : '未接入实机'}</span>
-          <span class="txt-meta mono muted">${gpu?.available ? `${gpu.util_pct}% · ${gpu.temp_c}°C` : '离线估算模式'}</span>
+          <span class="txt-title mono">${gpu?.available ? `${gpu.vram_used_gb} / ${gpu.vram_total_gb} GB` : (isLive ? '未检测到 GPU' : '未连接后端')}</span>
+          <span class="txt-meta mono muted">${gpu?.available ? `${gpu.util_pct}% · ${gpu.temp_c}°C` : (isLive ? 'nvidia-smi 不可用' : '点击顶栏「连接算力」')}</span>
         </div>
       </div>
     </div>
@@ -2775,9 +2849,9 @@ function renderS5Monitor(root, headerHtml) {
           <div class="card-tools">
             ${job.running
               ? `<button class="btn btn-danger btn-sm" id="s5StopBtn" type="button">${ICON.stop} 停止任务</button>`
-              : `<button class="tool-btn" id="s5QuickCheck" type="button">运行 check</button>
-                 <button class="tool-btn" id="s5QuickSft" type="button">运行 SFT</button>
-                 <button class="tool-btn" id="s5QuickGrpo" type="button">运行 GRPO</button>`}
+              : `<button class="tool-btn" id="s5QuickCheck" type="button">${isLive ? '运行 check' : '导出 check'}</button>
+                 <button class="tool-btn" id="s5QuickSft" type="button">${isLive ? '运行 SFT' : '导出 SFT'}</button>
+                 <button class="tool-btn" id="s5QuickGrpo" type="button">${isLive ? '运行 GRPO' : '导出 GRPO'}</button>`}
           </div>
         </div>
         ${chartBody}
@@ -2948,7 +3022,7 @@ function renderS5Benchmark(root, headerHtml) {
               <div class="stat-tile"><span class="txt-meta subtle">成功均轮</span><span class="txt-body mono">${sel.turns.success_mean.toFixed(2)} 轮</span></div>
               <div class="stat-tile"><span class="txt-meta subtle">6 轮内完成</span><span class="txt-body mono">${sel.turns.finished_within_6} 题</span></div>
             </div>
-          ` : ''}
+          ` : (isLive ? `<div class="feedback-box">当前宿主机 ./models/ 目录下暂未发现本地权重，请确认下载路径或手动填写 --model 目录。</div>` : '')}
         </div>
       </section>
 
