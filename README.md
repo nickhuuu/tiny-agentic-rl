@@ -38,14 +38,14 @@
   <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-2563EB?logo=githubpages&logoColor=white" alt="Live Workbench" /></a>
   <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI & Pages" /></a>
   <a href="#experimental-results"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0F766E" alt="Final-200" /></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0EA5E9" alt="MIT License" /></a>
   <br />
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/PyTorch-BF16%20%C2%B7%20SDPA-4F46E5?logo=pytorch&logoColor=white" alt="PyTorch BF16 SDPA" />
   <img src="https://img.shields.io/badge/Transformers-PEFT%20%C2%B7%20LoRA-334155?logo=huggingface&logoColor=white" alt="Transformers PEFT LoRA" />
   <img src="https://img.shields.io/badge/TRL-Online%20GRPO%20(RLVR)-4338CA" alt="TRL Online GRPO RLVR" />
   <img src="https://img.shields.io/badge/Qwen3-0.6B%20%C2%B7%201.7B-0284C7" alt="Qwen3 Models" />
-  <img src="https://img.shields.io/badge/FastAPI-SSE%20%C2%B7%20Remote%20GPU-0D9488?logo=fastapi&logoColor=white" alt="FastAPI SSE Remote GPU" />
+  <img src="https://img.shields.io/badge/FastAPI-SSE%20%C2%B7%20GPU-0D9488?logo=fastapi&logoColor=white" alt="FastAPI SSE GPU" />
 </p>
 
 </div>
