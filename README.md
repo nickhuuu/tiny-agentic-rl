@@ -21,6 +21,7 @@
   <img src="https://img.shields.io/badge/Qwen3_0.6B_%7C_1.7B-7C3AED?style=for-the-badge" alt="Qwen3" />
   <img src="https://img.shields.io/badge/CUDA_%C2%B7_BF16_%C2%B7_SDPA-76B900?style=for-the-badge&logo=nvidia&logoColor=white" alt="CUDA BF16 SDPA" />
   <img src="https://img.shields.io/badge/FastAPI_%C2%B7_SSE-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI SSE" />
+  <img src="https://img.shields.io/badge/SwanLab-2563EB?style=for-the-badge" alt="SwanLab" />
 </p>
 
 <p align="center">
@@ -30,7 +31,6 @@
   <img src="https://img.shields.io/badge/RLVR-0284C7?style=for-the-badge" alt="RLVR" />
   <img src="https://img.shields.io/badge/Multi--Turn_Agent_RL-0F766E?style=for-the-badge" alt="Multi-Turn Agent RL" />
   <img src="https://img.shields.io/badge/SQLite_BM25-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite BM25" />
-  <img src="https://img.shields.io/badge/SwanLab-2563EB?style=for-the-badge" alt="SwanLab" />
 </p>
 
 <p align="center">
