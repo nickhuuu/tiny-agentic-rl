@@ -13,6 +13,27 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Python_3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face Transformers" />
+  <img src="https://img.shields.io/badge/TRL_%C2%B7_GRPOTrainer-4F46E5?style=for-the-badge&logo=huggingface&logoColor=white" alt="TRL GRPOTrainer" />
+  <img src="https://img.shields.io/badge/PEFT_%C2%B7_LoRA-6366F1?style=for-the-badge" alt="PEFT LoRA" />
+  <img src="https://img.shields.io/badge/Qwen3_0.6B_%7C_1.7B-7C3AED?style=for-the-badge" alt="Qwen3" />
+  <img src="https://img.shields.io/badge/CUDA_%C2%B7_BF16_%C2%B7_SDPA-76B900?style=for-the-badge&logo=nvidia&logoColor=white" alt="CUDA BF16 SDPA" />
+  <img src="https://img.shields.io/badge/FastAPI_%C2%B7_SSE-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI SSE" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/LLM_Post--Training-1E293B?style=for-the-badge" alt="LLM Post-Training" />
+  <img src="https://img.shields.io/badge/Action--Only_SFT-334155?style=for-the-badge" alt="Action-Only SFT" />
+  <img src="https://img.shields.io/badge/Online_GRPO-4338CA?style=for-the-badge" alt="Online GRPO" />
+  <img src="https://img.shields.io/badge/RLVR-0284C7?style=for-the-badge" alt="RLVR" />
+  <img src="https://img.shields.io/badge/Multi--Turn_Agent_RL-0F766E?style=for-the-badge" alt="Multi-Turn Agent RL" />
+  <img src="https://img.shields.io/badge/SQLite_BM25-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite BM25" />
+  <img src="https://img.shields.io/badge/SwanLab-2563EB?style=for-the-badge" alt="SwanLab" />
+</p>
+
+<p align="center">
   <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="docs/images/btn-workbench-en.svg" width="224" height="54" alt="Launch Workbench" /></a>
   <a href="DEPLOY.md"><img src="docs/images/btn-deploy-en.svg" width="224" height="54" alt="GPU Deploy Guide" /></a>
 </p>
@@ -29,10 +50,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-2563EB?style=flat-square&logo=githubpages&logoColor=white" alt="Live Workbench" /></a>
   <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI & Pages Deploy" /></a>
-  <a href="#core-post-training-stack"><img src="https://img.shields.io/badge/Post--Training-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="Post-Training" /></a>
-  <a href="#experimental-results"><img src="https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Models" /></a>
   <a href="#experimental-results"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -412,14 +430,12 @@ This repository distinguishes three levels of reproducibility:
 
 ### Acknowledgements
 
-- Interactive e-commerce environment provided by [ShopSimulator](https://github.com/ShopAgent-Team/ShopSimulator) (Environment v2.1, Reward v3, Observation v2, Tool Schema v2).
 - Base language models from the Qwen team: [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) and [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B).
 - Training pipeline built on [Hugging Face Transformers](https://github.com/huggingface/transformers), [TRL](https://github.com/huggingface/trl), and [PEFT](https://github.com/huggingface/peft).
 
 ### Licensing
 
 - Original code and documentation in this repository are released under the [MIT License](LICENSE).
-- The vendored `environments/ShopSimulator/` runtime and compressed product catalog originate from [ShopAgent-Team/ShopSimulator](https://github.com/ShopAgent-Team/ShopSimulator), which declared no explicit open-source license at packaging time; rights remain with the original authors. Verify upstream terms before redistribution or commercial use.
 - Qwen3 weights (not distributed in this repository) and Transformers / TRL / PEFT are licensed under Apache-2.0.
 
 ### Citation
