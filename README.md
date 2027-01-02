@@ -1,11 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — LLM Post-Training (LoRA SFT -> Online Multi-Turn GRPO) & Live Visual Workbench" width="100%" />
+  <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — Single-GPU LLM Post-Training & Agentic RL Workbench" width="100%" />
+</p>
+
+<h1 align="center">Tiny Agentic RL</h1>
+
+<p align="center">
+  <strong>Single-GPU LLM Post-Training &amp; Multi-Turn Agentic RL Workbench</strong>
 </p>
 
 <p align="center">
-  <strong>Single-GPU LLM Post-Training &amp; Long-Horizon Agentic RL: Action-Only LoRA SFT, Online Multi-Turn GRPO (RLVR), and a Zero-Intrusion Remote GPU Workbench.</strong>
+  <sub>Action-Only LoRA SFT · Online GRPO (RLVR) · Paired Final-200 Eval · Remote GPU Control</sub>
 </p>
 
 <p align="center">
@@ -29,11 +35,10 @@
 </p>
 
 <p align="center">
-  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-2563EB?style=flat-square&logo=githubpages&logoColor=white" alt="Live Workbench" /></a>
-  <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI & Pages Deploy" /></a>
-  <a href="#core-post-training-stack"><img src="https://img.shields.io/badge/Post--Training-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="Post-Training" /></a>
-  <a href="#experimental-results"><img src="https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Models" /></a>
-  <a href="#experimental-results"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
+  <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI & Pages" /></a>
+  <a href="#core-post-training-stack"><img src="https://img.shields.io/badge/Post--Training-SFT%20%E2%86%92%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="Post-Training" /></a>
+  <a href="#experimental-results"><img src="https://img.shields.io/badge/Qwen3-0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Qwen3 Models" /></a>
+  <a href="#experimental-results"><img src="https://img.shields.io/badge/Final--200-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
 </p>
 

@@ -1,11 +1,17 @@
 <div align="center">
 
 <p align="center">
-  <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — 单卡大模型后训练（LoRA SFT → 在线多轮 GRPO）与可视化远程训练工作台" width="100%" />
+  <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — 单卡大模型后训练与多轮 Agentic RL 可视化工作台" width="100%" />
+</p>
+
+<h1 align="center">Tiny Agentic RL</h1>
+
+<p align="center">
+  <strong>单卡大模型后训练与多轮 Agentic RL 可视化工作台</strong>
 </p>
 
 <p align="center">
-  <strong>单卡大模型后训练与长程 Agentic RL：动作掩码 LoRA SFT、在线多轮 GRPO（RLVR）与零侵入远程 GPU 可视化工作台。</strong>
+  <sub>动作掩码 LoRA SFT · 在线多轮 GRPO (RLVR) · Final-200 配对统计 · 远程 GPU 操控</sub>
 </p>
 
 <p align="center">
@@ -29,11 +35,10 @@
 </p>
 
 <p align="center">
-  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/在线工作台-GitHub%20Pages-2563EB?style=flat-square&logo=githubpages&logoColor=white" alt="在线工作台" /></a>
-  <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI 与 Pages 发布" /></a>
-  <a href="#核心后训练技术栈"><img src="https://img.shields.io/badge/后训练方法-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="后训练方法" /></a>
-  <a href="#实验结果"><img src="https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Models" /></a>
-  <a href="#实验结果"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
+  <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI 与 Pages" /></a>
+  <a href="#核心后训练技术栈"><img src="https://img.shields.io/badge/后训练-SFT%20%E2%86%92%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="后训练方法" /></a>
+  <a href="#实验结果"><img src="https://img.shields.io/badge/Qwen3-0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Qwen3 模型" /></a>
+  <a href="#实验结果"><img src="https://img.shields.io/badge/Final--200-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
 </p>
 
