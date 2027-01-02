@@ -175,7 +175,8 @@ tiny-agentic-rl/
 ├── requirements-training.txt       # Interface-verified training dependency pins
 ├── requirements-simulator.txt      # Embedded simulator runtime dependencies
 ├── requirements-workbench.txt      # Lightweight FastAPI / Uvicorn web workbench dependencies
-├── DEPLOY.md                       # Local GPU, cloud HTTPS proxy & SSH tunnel deployment guide
+├── DEPLOY.md                       # Local GPU, cloud HTTPS proxy & SSH tunnel deploy guide (English)
+├── DEPLOY.zh-CN.md                 # Local & remote GPU deployment guide (Simplified Chinese)
 ├── src/shopping_grpo/              # Core post-training & evaluation engine (zero-intrusion boundary)
 │   ├── cli.py                      # SFT / GRPO / Evaluate / Check orchestration
 │   ├── data.py                     # Split loading, zero-overlap audit (audit_splits), chunked SFT
@@ -278,16 +279,24 @@ The figure above compares three `Qwen3-1.7B` checkpoints on Final-200 **Task #24
 
 ### Option A. Launch the Visual Workbench (Online or Local GPU)
 
-```powershell
-# 1. Install lightweight web workbench dependencies (inside your training env)
-python -m pip install -r requirements-workbench.txt
+> Before launching real training on a fresh GPU host, install training dependencies, download local `Qwen3` weights, and run `python -X utf8 run.py prepare-env` (see Step 1 below or the full guide in **[DEPLOY.md](DEPLOY.md)** / **[DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)**).
 
-# 2. Start the thin FastAPI backend (set TUNELAB_TOKEN when exposing remotely)
+```bash
+# Linux Cloud GPU (recommended with SSH tunnel to GitHub Pages)
+pip install -r requirements-workbench.txt
+export TUNELAB_TOKEN="rl-$(openssl rand -hex 8)"
+echo "Token: $TUNELAB_TOKEN"
 python -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765
 ```
 
-- **Same machine**: Open `http://127.0.0.1:8765/` — the UI auto-connects to your local GPU.
-- **Remote cloud GPU**: Open **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**, click **`连接算力`**, and enter your HTTPS backend URL or SSH tunnel (`http://127.0.0.1:8765`) + `TUNELAB_TOKEN`. Full instructions in [DEPLOY.md](DEPLOY.md).
+```powershell
+# Windows Local GPU (same machine)
+python -m pip install -r requirements-workbench.txt
+python -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765
+```
+
+- **Same machine**: Open `http://127.0.0.1:8765/` — the UI auto-connects (`已连 GPU`).
+- **Remote cloud GPU**: Forward port `8765` via `ssh -N -L 8765:127.0.0.1:8765 user@your-gpu-host`, open **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**, click **`连接算力`**, and enter `http://127.0.0.1:8765` (or your HTTPS proxy URL) + `TUNELAB_TOKEN`. Full guide & troubleshooting in **[DEPLOY.md](DEPLOY.md)** ([中文部署指南](DEPLOY.zh-CN.md)).
 
 ### Option B. Direct CLI Workflow
 

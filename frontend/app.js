@@ -1063,8 +1063,9 @@ function renderSheet() {
 
   if (STATE.sheet === 'connect') {
     const liveGpu = getLiveGpu();
-    const remoteCmd = `export TUNELAB_TOKEN="rl-$(openssl rand -hex 6)"\npython -m uvicorn workbench.server:app --host 0.0.0.0 --port 8765`;
+    const remoteCmd = `export TUNELAB_TOKEN="rl-$(openssl rand -hex 8)"\necho "Token: $TUNELAB_TOKEN"\npython -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765`;
     const sshCmd = `ssh -N -L 8765:127.0.0.1:8765 user@your-gpu-host`;
+    const winCmd = `$env:TUNELAB_TOKEN = "rl-change-me"\npython -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765`;
     const connStateLabel = isLive ? (liveGpu ? '已连实机 GPU' : '已连后端 (无 GPU)') : '未连接后端';
     const gpuHwLabel = liveGpu
       ? `${liveGpu.name} (${liveGpu.vram_total_gb} GB)`
@@ -1075,8 +1076,8 @@ function renderSheet() {
         <div class="stat-tile"><span class="txt-meta subtle">GPU 硬件</span><span class="txt-body">${esc(gpuHwLabel)}</span></div>
       </div>
       <div class="field-row">
-        <label class="txt-meta muted" for="shUrl">后端地址（留空即探测当前同源服务）</label>
-        <input class="input mono" id="shUrl" type="url" placeholder="https://gpu.example.com 或 http://127.0.0.1:8765" value="${esc(STATE.conn.draftUrl || TRANSPORT.baseUrl)}" />
+        <label class="txt-meta muted" for="shUrl">后端地址（SSH 隧道填 http://127.0.0.1:8765）</label>
+        <input class="input mono" id="shUrl" type="url" placeholder="http://127.0.0.1:8765 或 https://gpu.example.com" value="${esc(STATE.conn.draftUrl || TRANSPORT.baseUrl)}" />
       </div>
       <div class="field-row">
         <div class="field-head">
@@ -1091,16 +1092,21 @@ function renderSheet() {
       </div>
       ${STATE.conn.feedback ? `<div class="feedback-box ${STATE.conn.feedback.type}">${esc(STATE.conn.feedback.text)}</div>` : ''}
       <div class="disclosure">
-        <button class="disclosure-toggle" id="shCmdToggle" type="button"><span>云端 GPU 启动与 SSH 隧道命令</span><span>${STATE.ui.connCmdsOpen ? '收起' : '展开'}</span></button>
+        <button class="disclosure-toggle" id="shCmdToggle" type="button"><span>云端 GPU 启动命令与中文部署教程</span><span>${STATE.ui.connCmdsOpen ? '收起' : '展开'}</span></button>
         ${STATE.ui.connCmdsOpen ? `
           <div class="field-row">
-            <div class="field-head"><span class="txt-meta muted">远端 GPU 服务启动</span><button class="icon-btn" id="shCopyRemote" type="button" aria-label="复制启动命令">${ICON.copy}</button></div>
+            <div class="field-head"><span class="txt-meta muted">1. 云端 Linux GPU 启动（配合 SSH 隧道）</span><button class="icon-btn" id="shCopyRemote" type="button" aria-label="复制启动命令">${ICON.copy}</button></div>
             <div class="obs-box">${esc(remoteCmd)}</div>
           </div>
           <div class="field-row">
-            <div class="field-head"><span class="txt-meta muted">SSH 本地端口转发</span><button class="icon-btn" id="shCopySsh" type="button" aria-label="复制隧道命令">${ICON.copy}</button></div>
+            <div class="field-head"><span class="txt-meta muted">2. 本地终端建立 SSH 端口转发</span><button class="icon-btn" id="shCopySsh" type="button" aria-label="复制隧道命令">${ICON.copy}</button></div>
             <div class="obs-box">${esc(sshCmd)}</div>
           </div>
+          <div class="field-row">
+            <div class="field-head"><span class="txt-meta muted">Windows PowerShell 启动</span><button class="icon-btn" id="shCopyWin" type="button" aria-label="复制 Windows 命令">${ICON.copy}</button></div>
+            <div class="obs-box">${esc(winCmd)}</div>
+          </div>
+          <a class="btn btn-secondary" href="https://github.com/nickhuuu/tiny-agentic-rl/blob/main/DEPLOY.zh-CN.md" target="_blank" rel="noopener noreferrer">查看完整中文 GPU 部署与排障手册</a>
         ` : ''}
       </div>
     `;
@@ -1572,8 +1578,9 @@ function renderSheet() {
     el.querySelector('#shDiscBtn')?.addEventListener('click', () => { resetToOfflineState(null); showToast('已断开后端连接'); renderAll(); });
     el.querySelector('#shToCliBtn')?.addEventListener('click', () => { STATE.sheet = 'cli'; renderAll(); });
     el.querySelector('#shCmdToggle')?.addEventListener('click', () => { STATE.ui.connCmdsOpen = !STATE.ui.connCmdsOpen; renderSheet(); });
-    el.querySelector('#shCopyRemote')?.addEventListener('click', () => copyText(`export TUNELAB_TOKEN="rl-$(openssl rand -hex 6)"\npython -m uvicorn workbench.server:app --host 0.0.0.0 --port 8765`, '已复制云端启动命令'));
+    el.querySelector('#shCopyRemote')?.addEventListener('click', () => copyText(`export TUNELAB_TOKEN="rl-$(openssl rand -hex 8)"\necho "Token: $TUNELAB_TOKEN"\npython -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765`, '已复制云端启动命令'));
     el.querySelector('#shCopySsh')?.addEventListener('click', () => copyText(`ssh -N -L 8765:127.0.0.1:8765 user@your-gpu-host`, '已复制 SSH 隧道命令'));
+    el.querySelector('#shCopyWin')?.addEventListener('click', () => copyText(`$env:TUNELAB_TOKEN = "rl-change-me"\npython -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765`, '已复制 Windows 启动命令'));
   } else if (STATE.sheet === 'cli') {
     el.querySelectorAll('[data-cf]').forEach(b => b.addEventListener('click', () => { STATE.cliFocus = b.dataset.cf; renderSheet(); }));
     el.querySelectorAll('[data-sh]').forEach(b => b.addEventListener('click', () => { STATE.cliShell = b.dataset.sh; renderSheet(); }));

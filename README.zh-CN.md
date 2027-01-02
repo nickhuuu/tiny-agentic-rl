@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="docs/images/btn-workbench-zh.svg" width="224" height="54" alt="在线体验工作台" /></a>
-  <a href="DEPLOY.md"><img src="docs/images/btn-deploy-zh.svg" width="224" height="54" alt="远程 GPU 部署" /></a>
+  <a href="DEPLOY.zh-CN.md"><img src="docs/images/btn-deploy-zh.svg" width="224" height="54" alt="远程 GPU 部署" /></a>
 </p>
 
 <p align="center">
@@ -91,7 +91,7 @@
 
 - **统一 5 步驾驶舱**：`01 数据与掩码` → `02 模型与显存` → `03 监督微调 (SFT)` → `04 在线强化 (GRPO)` → `05 监控与基准评测`（实时监控 / 横向实验对照 / Final-200 基准 / Task #2449 轨迹回放）。
 - **100% 后端 CLI 能力覆盖**：全部 5 条子命令（`prepare-env` / `check` / `sft` / `grpo` / `evaluate`）及所有超参均可在界面配置（工作台默认预设对齐 1.7B 主实验方案，所有参数均可自由覆盖），实时校验前置约束（缺 `--sft-adapter` 或 `(batch_size × grad_accum) % G != 0` 自动硬拦截），并支持导出 PowerShell / Bash CLI。
-- **任意云端与本机 GPU 接入**：支持通过 HTTPS 反向代理或 SSH 本地隧道（`ssh -N -L 8765:127.0.0.1:8765`）连接具备 CUDA + BF16 的单卡 GPU 服务器，非回环远程访问强制要求 `TUNELAB_TOKEN` 口令鉴权，内置 Chrome/Edge Private Network Access（PNA）放行与 `Last-Event-ID` 断点续传 SSE。详见 [DEPLOY.md](DEPLOY.md)。
+- **任意云端与本机 GPU 接入**：支持通过 HTTPS 反向代理或 SSH 本地隧道（`ssh -N -L 8765:127.0.0.1:8765`）连接具备 CUDA + BF16 的单卡 GPU 服务器，非回环远程访问强制要求 `TUNELAB_TOKEN` 口令鉴权，内置 Chrome/Edge Private Network Access（PNA）放行与 `Last-Event-ID` 断点续传 SSE。详见中文部署手册 [DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)。
 - **任务管理器级实时显卡监控与本地实验对照**：左下角常驻 `nvidia-smi` 实时利用率/显存/温度微监控卡（未连接时诚实待机，点击展开多曲线详情）；每次实机 SFT / GRPO / Evaluate 自动保存在 gitignored 的 `outputs/_workbench_runs/*.json`，可与冻结 Final-200 汇总基线（`docs/results/final200-summary.json`）做横向对照、叠加实机逐 step 收敛曲线、重命名与记录改进备注，以及一键回填参数继续迭代。
 
 ### 工作台实机截图
@@ -175,7 +175,8 @@ tiny-agentic-rl/
 ├── requirements-training.txt       # 训练栈接口验证版本清单
 ├── requirements-simulator.txt      # 嵌入式模拟器运行依赖
 ├── requirements-workbench.txt      # 轻量 Web 工作台依赖（FastAPI / Uvicorn）
-├── DEPLOY.md                       # 本机、云端 HTTPS 代理与 SSH 隧道接入指南
+├── DEPLOY.md                       # 本机、云端 HTTPS 代理与 SSH 隧道接入指南（英文）
+├── DEPLOY.zh-CN.md                 # 本机、云端 HTTPS 代理与 SSH 隧道接入指南（中文）
 ├── src/shopping_grpo/              # 核心训练与评测算法本体（严格零侵入）
 │   ├── cli.py                      # SFT / GRPO / Evaluate / Check 流程编排
 │   ├── data.py                     # 数据加载、零重叠审计（audit_splits）与滑窗分块 SFT
@@ -276,18 +277,26 @@ tiny-agentic-rl/
 
 ## 快速开始
 
-### 方式一：启动可视化训练工作台（本机或远程 GPU）
+### 方式一：启动可视化训练工作台（本机或云端 GPU）
 
-```powershell
-# 1. 在训练环境中安装轻量 Web 适配层依赖
-python -m pip install -r requirements-workbench.txt
+> 首次在 GPU 主机上运行真训前，请先完成下方「方式二 · 1. 环境准备」中的依赖安装、本地 `Qwen3` 权重下载与 `run.py prepare-env` 索引构建。完整零踩坑教程与排障 FAQ 请直接查看中文手册 **[DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)**。
 
-# 2. 启动薄 FastAPI 服务（远程公网暴露时请设置 TUNELAB_TOKEN）
+```bash
+# Linux 云端 GPU（配合 SSH 隧道接入在线工作台，推荐）
+pip install -r requirements-workbench.txt
+export TUNELAB_TOKEN="rl-$(openssl rand -hex 8)"
+echo "访问口令: $TUNELAB_TOKEN"
 python -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765
 ```
 
-- **本机直接操控**：浏览器打开 `http://127.0.0.1:8765/`，工作台自动探测同源后端并接入实机 GPU 遥测。
-- **线上站点连远程云端 GPU**：打开 **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**，点击右上角 **`连接算力`**，填入你的 HTTPS 代理地址或 SSH 隧道地址（`http://127.0.0.1:8765`）与 `TUNELAB_TOKEN` 即可远程开训。详细部署见 [DEPLOY.md](DEPLOY.md)。
+```powershell
+# Windows 本机 GPU（同机直连）
+python -m pip install -r requirements-workbench.txt
+python -m uvicorn workbench.server:app --host 127.0.0.1 --port 8765
+```
+
+- **本机直接操控**：浏览器打开 `http://127.0.0.1:8765/`，工作台自动探测同源后端并切换为 **`已连 GPU`**。
+- **线上站点连远程云端 GPU**：本地运行 `ssh -N -L 8765:127.0.0.1:8765 user@your-gpu-host` 后，打开 **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**，点击右上角 **`连接算力`**，填入 `http://127.0.0.1:8765`（或你的 HTTPS 代理地址）与 `TUNELAB_TOKEN` 即可远程开训。详尽步骤见 **[DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)**。
 
 ### 方式二：纯命令行（CLI）流水线
 
