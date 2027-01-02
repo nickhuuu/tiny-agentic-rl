@@ -4,20 +4,42 @@
   <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — 单卡大模型后训练（LoRA SFT → 在线多轮 GRPO）与可视化远程训练工作台" width="100%" />
 </p>
 
-**单卡大模型后训练与长程 Agentic RL：动作掩码 LoRA SFT、在线多轮 GRPO（RLVR）与全栈远程 GPU 可视化工作台**
+<p align="center">
+  <strong>单卡大模型后训练与长程 Agentic RL：动作掩码 LoRA SFT、在线多轮 GRPO（RLVR）与零侵入远程 GPU 可视化工作台。</strong>
+</p>
 
-[English](README.md) · **简体中文**
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong>
+</p>
 
-[![Live Workbench](https://img.shields.io/badge/在线工作台-GitHub%20Pages-6366f1?style=flat-square&labelColor=0f172a)](https://nickhuuu.github.io/tiny-agentic-rl/)
-[![Post-Training](https://img.shields.io/badge/后训练方法-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square&labelColor=0f172a)](#核心后训练技术栈)
-[![Models](https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square&labelColor=0f172a)](#实验结果)
-[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean%20(48.5%25)-334155?style=flat-square&labelColor=0f172a)](#实验结果)
-[![Hardware](https://img.shields.io/badge/GPU-单卡%2032GB%20%7C%20远程%20GPU-0f766e?style=flat-square&labelColor=0f172a)](DEPLOY.md)
-[![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square&labelColor=0f172a)](LICENSE)
+<p align="center">
+  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="docs/images/btn-workbench-zh.svg" width="224" height="54" alt="在线体验工作台" /></a>
+  <a href="DEPLOY.md"><img src="docs/images/btn-deploy-zh.svg" width="224" height="54" alt="远程 GPU 部署" /></a>
+</p>
 
-[概述](#概述) · [核心后训练技术栈](#核心后训练技术栈) · [可视化训练工作台](#可视化训练工作台) · [系统架构](#系统架构) · [实验结果](#实验结果) · [轨迹案例分析](#轨迹案例分析) · [快速开始](#快速开始) · [可复现性](#可复现性) · [实验报告](docs/EXPERIMENT_REPORT.md)
+<p align="center">
+  <a href="#概述">概述</a> ·
+  <a href="#核心后训练技术栈">后训练技术栈</a> ·
+  <a href="#可视化训练工作台">可视化工作台</a> ·
+  <a href="#系统架构">系统架构</a> ·
+  <a href="#实验结果">实验结果</a> ·
+  <a href="#轨迹案例分析">轨迹案例</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="docs/EXPERIMENT_REPORT.md">实验报告</a>
+</p>
+
+<p align="center">
+  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/在线工作台-GitHub%20Pages-2563EB?style=flat-square&logo=githubpages&logoColor=white" alt="在线工作台" /></a>
+  <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI 与 Pages 发布" /></a>
+  <a href="#核心后训练技术栈"><img src="https://img.shields.io/badge/后训练方法-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="后训练方法" /></a>
+  <a href="#实验结果"><img src="https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Models" /></a>
+  <a href="#实验结果"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
+</p>
 
 </div>
+
+> **在线可视化训练工作台** — 打开网页即可在线调好全部 SFT / GRPO / 评测超参、浏览冻结 Final-200 统计与 Task #2449 轨迹回放，点击右上角 **连接算力** 接入任意本机或云端 CUDA GPU 服务器即可直接开训。 **[立即打开在线工作台 →](https://nickhuuu.github.io/tiny-agentic-rl/)**
 
 ---
 
@@ -34,6 +56,10 @@
 ---
 
 ## 核心后训练技术栈
+
+<p align="center">
+  <img src="docs/images/post-training-rlvr-flow.png" alt="大模型后训练算法流程图：动作掩码 LoRA SFT → 在线多轮 GRPO (RLVR) → 配对统计评测" width="100%" />
+</p>
 
 > **大模型后训练 / RLVR / Multi-Turn Agent RL 工程能力一览**（以下每一项均对应 [`src/shopping_grpo/`](src/shopping_grpo/) 与 [`workbench/`](workbench/) 中的实测代码）：
 
@@ -52,38 +78,32 @@
 
 ## 可视化训练工作台
 
-<div align="center">
+<p align="center">
+  <img src="docs/images/workbench-fullstack-flow.png" alt="全栈零侵入远程 GPU 训练工作台架构流程图：GitHub Pages 驾驶舱 ↔ FastAPI/SSE 桥接层 ↔ run.py 训练引擎" width="100%" />
+</p>
 
-**[立即打开在线工作台（GitHub Pages）→ https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**  
-*在线完成全部 SFT / GRPO / 评测调参，远程接入任意本机或云端 GPU 服务器即可直接开训。*
-
-</div>
-
-托管在 **`https://nickhuuu.github.io/tiny-agentic-rl/`** 的站点不是静态展示壳，而是**交互式远程 GPU 训练工作台**（由零侵入薄后端 [`workbench/server.py`](workbench/server.py) 驱动）：
+托管在 **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)** 的站点不是静态展示壳，而是**交互式远程 GPU 训练工作台**（由零侵入薄后端 [`workbench/server.py`](workbench/server.py) 驱动）：
 
 - **统一 5 步驾驶舱**：`01 数据与掩码` → `02 模型与显存` → `03 监督微调 (SFT)` → `04 在线强化 (GRPO)` → `05 监控与基准评测`（实时监控 / 横向实验对照 / Final-200 基准 / Task #2449 轨迹回放）。
 - **100% 后端 CLI 能力覆盖**：全部 5 条子命令（`prepare-env` / `check` / `sft` / `grpo` / `evaluate`）及所有超参均可在界面配置（工作台默认预设对齐 1.7B 主实验方案，所有参数均可自由覆盖），实时校验前置约束（缺 `--sft-adapter` 或 `(batch_size × grad_accum) % G != 0` 自动硬拦截），并支持导出 PowerShell / Bash CLI。
 - **任意云端与本机 GPU 接入**：支持通过 HTTPS 反向代理或 SSH 本地隧道（`ssh -N -L 8765:127.0.0.1:8765`）连接具备 CUDA + BF16 的单卡 GPU 服务器，非回环远程访问强制要求 `TUNELAB_TOKEN` 口令鉴权，内置 Chrome/Edge Private Network Access（PNA）放行与 `Last-Event-ID` 断点续传 SSE。详见 [DEPLOY.md](DEPLOY.md)。
-- **任务管理器级实时显卡监控与本地实验对照**：左下角常驻 `nvidia-smi` 实时利用率/显存/温度微监控卡（点击展开多曲线详情）；每次实机 SFT / GRPO / Evaluate 自动保存在 gitignored 的 `outputs/_workbench_runs/*.json`，可与冻结 Final-200 汇总基线（`docs/results/final200-summary.json`）做横向对照、叠加实机逐 step 收敛曲线、重命名与记录改进备注，以及一键回填参数继续迭代。
+- **任务管理器级实时显卡监控与本地实验对照**：左下角常驻 `nvidia-smi` 实时利用率/显存/温度微监控卡（未连接时诚实待机，点击展开多曲线详情）；每次实机 SFT / GRPO / Evaluate 自动保存在 gitignored 的 `outputs/_workbench_runs/*.json`，可与冻结 Final-200 汇总基线（`docs/results/final200-summary.json`）做横向对照、叠加实机逐 step 收敛曲线、重命名与记录改进备注，以及一键回填参数继续迭代。
 
 ### 工作台实机截图
 
 > *说明：以下截图实拍自本机 8 GB RTX 4060 联调环境（展示了实时 `nvidia-smi` 遥测与针对 `Qwen3-1.7B` 8K 的低显存超限预警）；基准与对比视图在完成实机训练前展示仓库冻结的 Final-200 汇总指标。*
 
-<p align="center">
-  <img src="docs/images/workbench-grpo.png" alt="Step 04 在线强化 GRPO 调参驾驶舱与左下角实时显卡监控" width="100%" />
-</p>
-<p align="center"><sub><b>阶段二 · 在线强化 (GRPO) 调参驾驶舱</b> — 高频参数（SFT Adapter、组采样数 G、学习率、温度、KL β、裁剪 ε、微批/累积）直出调节，右侧实时呈现 Reward v3 规则，左下角常驻任务管理器级 GPU 实时监控。</sub></p>
+#### 1. 在线强化 (GRPO) 调参驾驶舱与实时显卡监控
 
-<p align="center">
-  <img src="docs/images/workbench-compare.png" alt="Step 05 横向实验对照驾驶舱：叠加收敛曲线与参数差异矩阵" width="100%" />
-</p>
-<p align="center"><sub><b>横向实验对照驾驶舱</b> — 顶部紧凑对照方案栏（最多 4 组），7:3 宽幅叠加收敛主图与核心收益摘要，下方自动高亮差异超参矩阵，点击方案即可重命名、记录改进备注或一键回填参数。</sub></p>
+![Step 04 在线强化 GRPO 调参驾驶舱与左下角实时显卡监控](docs/images/workbench-grpo.png)
 
-<p align="center">
-  <img src="docs/images/workbench-benchmark.png" alt="Step 05 Final-200 基准与配对统计驾驶舱" width="100%" />
-</p>
-<p align="center"><sub><b>Final-200 基准与配对统计驾驶舱</b> — 2×2 Wilson 95% 置信区间、6 组 Bootstrap 95% 森林图、McNemar 详表抽屉、本地评测 JSON 导入与 Task #2449 三阶段轨迹回放。</sub></p>
+<br />
+
+#### 2. 横向实验对照与 Final-200 配对统计驾驶舱
+
+| 横向实验对照（叠加收敛曲线、差异参数高亮与档案备注） | Final-200 配对基准（Wilson 95% CI、Bootstrap 森林图与轨迹回放） |
+| --- | --- |
+| ![Step 05 横向实验对照驾驶舱](docs/images/workbench-compare.png) | ![Step 05 Final-200 基准与配对统计驾驶舱](docs/images/workbench-benchmark.png) |
 
 ---
 
@@ -106,8 +126,7 @@
   <img src="docs/images/architecture.png" alt="单卡 Agentic RL 核心架构图：LoRA SFT、在线多轮 GRPO、进程内 ShopSimulator 与配对统计评测" width="100%" />
 </p>
 
-<details>
-<summary>展开查看文本流程图（Mermaid UML）</summary>
+### 全链路 Mermaid 交互流程图
 
 ```mermaid
 flowchart LR
@@ -127,8 +146,6 @@ flowchart LR
     D -->|"Deterministic Terminal Utility<br/>Reward v3 (No LLM Judge)"| C
     C --> E["Stage 3: Deterministic Eval<br/>Greedy (seed=42) · Max 36 Turns<br/>Exact McNemar & Bootstrap/Wilson CI"]:::stage
 ```
-
-</details>
 
 ### 关键架构取舍
 
@@ -184,7 +201,7 @@ tiny-agentic-rl/
 │   ├── make_figures.py             # 基于真实结果 JSON 的图表生成脚本
 │   ├── results/                    # Final-200 评测汇总 JSON
 │   ├── trajectories/               # Task #2449 三阶段完整轨迹 JSON
-│   └── images/                     # Nano Banana 头图、架构图、实验结果与实机工作台截图
+│   └── images/                     # 头图、SVG 体验按钮、RLVR 与全栈流程图、实机截图
 └── tests/
     ├── test_pipeline.py            # 协议解析、SFT 掩码、多轮 Rollout 与零重叠单元测试
     ├── test_workbench_contract.py  # CLI↔前端 100% 参数契约、显存一致性与 UI 静态守卫

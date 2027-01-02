@@ -4,20 +4,42 @@
   <img src="docs/images/banner-workbench.png" alt="Tiny Agentic RL — LLM Post-Training (LoRA SFT -> Online Multi-Turn GRPO) & Live Visual Workbench" width="100%" />
 </p>
 
-**Single-GPU LLM Post-Training & Long-Horizon Agentic RL: Action-Only LoRA SFT, Online Multi-Turn GRPO (RLVR), and a Full-Stack Remote GPU Workbench**
+<p align="center">
+  <strong>Single-GPU LLM Post-Training &amp; Long-Horizon Agentic RL: Action-Only LoRA SFT, Online Multi-Turn GRPO (RLVR), and a Zero-Intrusion Remote GPU Workbench.</strong>
+</p>
 
-**English** · [简体中文](README.zh-CN.md)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[![Live Workbench](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-6366f1?style=flat-square&labelColor=0f172a)](https://nickhuuu.github.io/tiny-agentic-rl/)
-[![Post-Training](https://img.shields.io/badge/Post--Training-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square&labelColor=0f172a)](#core-post-training-stack)
-[![Models](https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square&labelColor=0f172a)](#experimental-results)
-[![Benchmark](https://img.shields.io/badge/Eval-Final--200%20Clean%20(48.5%25)-334155?style=flat-square&labelColor=0f172a)](#experimental-results)
-[![Hardware](https://img.shields.io/badge/GPU-Single%2032GB%20%7C%20Remote%20GPU-0f766e?style=flat-square&labelColor=0f172a)](DEPLOY.md)
-[![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square&labelColor=0f172a)](LICENSE)
+<p align="center">
+  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="docs/images/btn-workbench-en.svg" width="224" height="54" alt="Launch Workbench" /></a>
+  <a href="DEPLOY.md"><img src="docs/images/btn-deploy-en.svg" width="224" height="54" alt="GPU Deploy Guide" /></a>
+</p>
 
-[Overview](#overview) · [Core Post-Training Stack](#core-post-training-stack) · [Live Visual Workbench](#live-visual-workbench) · [Architecture](#architecture) · [Experimental Results](#experimental-results) · [Trajectory Analysis](#trajectory-analysis) · [Quick Start](#quick-start) · [Reproducibility](#reproducibility) · [Report](docs/EXPERIMENT_REPORT.en.md)
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#core-post-training-stack">Post-Training Stack</a> ·
+  <a href="#live-visual-workbench">Visual Workbench</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#experimental-results">Results</a> ·
+  <a href="#trajectory-analysis">Trajectory</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="docs/EXPERIMENT_REPORT.en.md">Full Report</a>
+</p>
+
+<p align="center">
+  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-2563EB?style=flat-square&logo=githubpages&logoColor=white" alt="Live Workbench" /></a>
+  <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI & Pages Deploy" /></a>
+  <a href="#core-post-training-stack"><img src="https://img.shields.io/badge/Post--Training-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="Post-Training" /></a>
+  <a href="#experimental-results"><img src="https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Models" /></a>
+  <a href="#experimental-results"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
+</p>
 
 </div>
+
+> **Live Online Workbench** — Configure all SFT / GRPO / Evaluation parameters directly in your browser, inspect frozen Final-200 paired statistics & Task #2449 trajectories, and click **连接算力** to connect any local or cloud CUDA GPU server for real training. **[Open Live Workbench →](https://nickhuuu.github.io/tiny-agentic-rl/)**
 
 ---
 
@@ -34,6 +56,10 @@ The repository addresses three core research and systems goals:
 ---
 
 ## Core Post-Training Stack
+
+<p align="center">
+  <img src="docs/images/post-training-rlvr-flow.png" alt="LLM Post-Training Pipeline Flowchart: Action-Only LoRA SFT -> Online Multi-Turn GRPO (RLVR) -> Paired Evaluation" width="100%" />
+</p>
 
 > **Engineering Scope (LLM Post-Training / RLVR / Multi-Turn Agent RL)** — Every capability below corresponds directly to tested production code in [`src/shopping_grpo/`](src/shopping_grpo/) and [`workbench/`](workbench/):
 
@@ -52,38 +78,32 @@ The repository addresses three core research and systems goals:
 
 ## Live Visual Workbench
 
-<div align="center">
+<p align="center">
+  <img src="docs/images/workbench-fullstack-flow.png" alt="Full-Stack Zero-Intrusion Remote GPU Workbench Architecture: GitHub Pages Cockpit <-> FastAPI/SSE Bridge <-> run.py Engine" width="100%" />
+</p>
 
-**[Launch Live Workbench on GitHub Pages → https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)**  
-*Configure all SFT / GRPO / Evaluation parameters online, connect any local or cloud GPU server, and train real models end-to-end.*
-
-</div>
-
-Unlike a read-only static mockup, the hosted workbench at **`https://nickhuuu.github.io/tiny-agentic-rl/`** is an **interactive remote GPU workbench** backed by a zero-intrusion FastAPI bridge ([`workbench/server.py`](workbench/server.py)):
+Unlike a read-only static mockup, the hosted workbench at **[https://nickhuuu.github.io/tiny-agentic-rl/](https://nickhuuu.github.io/tiny-agentic-rl/)** is an **interactive remote GPU workbench** backed by a zero-intrusion FastAPI bridge ([`workbench/server.py`](workbench/server.py)):
 
 - **Unified 5-Step Cockpit**: `01 Data & Masking` → `02 Model & VRAM Budget` → `03 LoRA SFT` → `04 Online GRPO` → `05 Live Monitor, Experiment Comparison, Final-200 & Trajectory Replay`.
 - **100% Backend CLI Coverage**: Every subcommand (`prepare-env`, `check`, `sft`, `grpo`, `evaluate`) and every hyperparameter in [`src/shopping_grpo/cli.py`](src/shopping_grpo/cli.py) is controllable from the UI (with workbench-recommended defaults aligned to the 1.7B recipe and full override support), hard pre-flight validation (blocking GRPO when `--sft-adapter` is missing or `(batch_size × grad_accum) % num_generations != 0`), and exact PowerShell/Bash CLI export.
 - **Remote Cloud & Local GPU Control**: Connect any CUDA+BF16 GPU server over HTTPS reverse proxy or SSH local tunnel (`ssh -N -L 8765:127.0.0.1:8765`) with mandatory `TUNELAB_TOKEN` protection on non-loopback hosts, Chrome/Edge Private Network Access (`PNA`) support, and `Last-Event-ID` resumable SSE streaming. See [DEPLOY.md](DEPLOY.md).
-- **Task-Manager GPU Telemetry & Local Run Comparison**: Persistent bottom-left live `nvidia-smi` sparkline (utilization, VRAM, temperature, power) plus automatic saving of live SFT / GRPO / Evaluate runs locally under gitignored `outputs/_workbench_runs/*.json` alongside frozen Final-200 reference summaries (`docs/results/final200-summary.json`), supporting overlay live curves, run renaming/notes, hyperparameter diff highlighting, and one-click parameter backfill.
+- **Task-Manager GPU Telemetry & Local Run Comparison**: Persistent bottom-left live `nvidia-smi` sparkline (utilization, VRAM, temperature, power; honest disconnected idle state when offline) plus automatic saving of live SFT / GRPO / Evaluate runs locally under gitignored `outputs/_workbench_runs/*.json` alongside frozen Final-200 reference summaries (`docs/results/final200-summary.json`), supporting overlay live curves, run renaming/notes, hyperparameter diff highlighting, and one-click parameter backfill.
 
 ### Workbench Screenshots
 
 > *Note: Screenshots show the current Simplified Chinese workbench UI connected to a local 8 GB RTX 4060 test host (demonstrating live `nvidia-smi` telemetry and the built-in low-VRAM warning for `Qwen3-1.7B` 8K). Benchmark & baseline comparison views display the frozen Final-200 summary until live runs complete. The language switch at the top applies to documentation.*
 
-<p align="center">
-  <img src="docs/images/workbench-grpo.png" alt="Step 04 Online GRPO & Reward v3 Tuning Cockpit with Live GPU Telemetry" width="100%" />
-</p>
-<p align="center"><sub><b>Stage 2 · Online GRPO Tuning Cockpit</b> — High-frequency controls (SFT Adapter, group size G, LR, temperature, KL β, clip ε, batch/accum), deterministic Reward v3 breakdown, and persistent Task-Manager-style live GPU telemetry.</sub></p>
+#### 1. Online GRPO Tuning Cockpit & Live GPU Monitor
 
-<p align="center">
-  <img src="docs/images/workbench-compare.png" alt="Step 05 Horizontal Experiment Comparison Cockpit with Overlay Convergence Curves and Parameter Diff Matrix" width="100%" />
-</p>
-<p align="center"><sub><b>Horizontal Experiment Comparison</b> — Compact top comparison bar (up to 4 runs), 7:3 overlay convergence chart with transparent cross-stage legends, and automatic hyperparameter diff & best-metric matrix with run renaming/notes.</sub></p>
+![Step 04 Online GRPO & Reward v3 Tuning Cockpit with Live GPU Telemetry](docs/images/workbench-grpo.png)
 
-<p align="center">
-  <img src="docs/images/workbench-benchmark.png" alt="Step 05 Final-200 Paired Statistical Benchmark Cockpit" width="100%" />
-</p>
-<p align="center"><sub><b>Final-200 Benchmark & Paired Statistics Cockpit</b> — 2×2 Wilson 95% CI comparison, 6-pair Bootstrap 95% CI forest plot, McNemar exact test table, local JSON import, and Task #2449 interactive multi-turn replay.</sub></p>
+<br />
+
+#### 2. Horizontal Experiment Comparison & Final-200 Paired Statistics
+
+| Horizontal Experiment Comparison (Overlay Curves & Hyperparameter Diff) | Final-200 Paired Benchmark (Wilson 95% CI & Bootstrap Forest Plot) |
+| --- | --- |
+| ![Step 05 Horizontal Experiment Comparison Cockpit](docs/images/workbench-compare.png) | ![Step 05 Final-200 Paired Statistical Benchmark Cockpit](docs/images/workbench-benchmark.png) |
 
 ---
 
@@ -106,8 +126,7 @@ Unlike a read-only static mockup, the hosted workbench at **`https://nickhuuu.gi
   <img src="docs/images/architecture.png" alt="Single-GPU Agentic RL Architecture: Chunked LoRA SFT, Online Multi-Turn GRPO, In-Process ShopSimulator, and Paired Evaluation" width="100%" />
 </p>
 
-<details>
-<summary>Show text flowchart (Mermaid UML)</summary>
+### Interactive Mermaid Flow (Web Workbench + Training Loop)
 
 ```mermaid
 flowchart LR
@@ -127,8 +146,6 @@ flowchart LR
     D -->|"Deterministic Terminal Utility<br/>Reward v3 (No LLM Judge)"| C
     C --> E["Stage 3: Deterministic Eval<br/>Greedy (seed=42) · Max 36 Turns<br/>Exact McNemar & Bootstrap/Wilson CI"]:::stage
 ```
-
-</details>
 
 ### Systems Design Trade-Offs
 
@@ -184,7 +201,7 @@ tiny-agentic-rl/
 │   ├── make_figures.py             # Reproducible figure-generation script from checked-in JSON
 │   ├── results/                    # Final-200 evaluation summary JSON
 │   ├── trajectories/               # Verbatim Task #2449 three-stage transcripts
-│   └── images/                     # Nano Banana banner, architecture, results & live UI screenshots
+│   └── images/                     # Banner, SVG CTA buttons, RLVR & full-stack flowcharts, screenshots
 └── tests/
     ├── test_pipeline.py            # CPU unit tests for parser, SFT masks, rollout, and split overlap
     ├── test_workbench_contract.py  # 100% CLI↔UI parameter parity, VRAM parity & UI static guards

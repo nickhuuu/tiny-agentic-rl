@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="54" viewBox="0 0 224 54" role="img" aria-label="远程 GPU 部署">
+  <defs>
+    <linearGradient id="guide-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="52%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="guide-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="guide-star" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="5" width="212" height="44" rx="13" fill="url(#guide-bg)" stroke="#F0ABFC" stroke-opacity="0.58" stroke-width="1.2"/>
+  <rect x="7" y="6" width="210" height="21" rx="12" fill="url(#guide-shine)"/>
+  <!-- Left golden star icon -->
+  <rect x="18" y="14" width="26" height="26" rx="8" fill="#FFFFFF" fill-opacity="0.16"/>
+  <path d="M31 19.6l1.95 4.02 4.42.62-3.21 3.1.78 4.38L31 29.63l-3.94 2.09.78-4.38-3.21-3.1 4.42-.62L31 19.6z" fill="url(#guide-star)"/>
+  <!-- Label -->
+  <text x="53" y="32" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.4">远程 GPU 部署</text>
+  <!-- Right arrow -->
+  <rect x="181" y="15" width="24" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.18"/>
+  <path d="M189.5 27h7m-3-3.2 3.2 3.2-3.2 3.2" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
