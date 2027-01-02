@@ -13,27 +13,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python_3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
-  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
-  <img src="https://img.shields.io/badge/Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face Transformers" />
-  <img src="https://img.shields.io/badge/TRL_%C2%B7_GRPOTrainer-4F46E5?style=for-the-badge&logo=huggingface&logoColor=white" alt="TRL GRPOTrainer" />
-  <img src="https://img.shields.io/badge/PEFT_%C2%B7_LoRA-6366F1?style=for-the-badge" alt="PEFT LoRA" />
-  <img src="https://img.shields.io/badge/Qwen3_0.6B_%7C_1.7B-7C3AED?style=for-the-badge" alt="Qwen3" />
-  <img src="https://img.shields.io/badge/CUDA_%C2%B7_BF16_%C2%B7_SDPA-76B900?style=for-the-badge&logo=nvidia&logoColor=white" alt="CUDA BF16 SDPA" />
-  <img src="https://img.shields.io/badge/FastAPI_%C2%B7_SSE-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI SSE" />
-  <img src="https://img.shields.io/badge/SwanLab-2563EB?style=for-the-badge" alt="SwanLab" />
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/LLM_Post--Training-1E293B?style=for-the-badge" alt="LLM Post-Training" />
-  <img src="https://img.shields.io/badge/Action--Only_SFT-334155?style=for-the-badge" alt="Action-Only SFT" />
-  <img src="https://img.shields.io/badge/Online_GRPO-4338CA?style=for-the-badge" alt="Online GRPO" />
-  <img src="https://img.shields.io/badge/RLVR-0284C7?style=for-the-badge" alt="RLVR" />
-  <img src="https://img.shields.io/badge/Multi--Turn_Agent_RL-0F766E?style=for-the-badge" alt="Multi-Turn Agent RL" />
-  <img src="https://img.shields.io/badge/SQLite_BM25-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite BM25" />
-</p>
-
-<p align="center">
   <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="docs/images/btn-workbench-zh.svg" width="224" height="54" alt="在线体验工作台" /></a>
   <a href="DEPLOY.md"><img src="docs/images/btn-deploy-zh.svg" width="224" height="54" alt="远程 GPU 部署" /></a>
 </p>
@@ -50,7 +29,10 @@
 </p>
 
 <p align="center">
+  <a href="https://nickhuuu.github.io/tiny-agentic-rl/"><img src="https://img.shields.io/badge/在线工作台-GitHub%20Pages-2563EB?style=flat-square&logo=githubpages&logoColor=white" alt="在线工作台" /></a>
   <a href="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml"><img src="https://github.com/nickhuuu/tiny-agentic-rl/actions/workflows/pages.yml/badge.svg" alt="CI 与 Pages 发布" /></a>
+  <a href="#核心后训练技术栈"><img src="https://img.shields.io/badge/后训练方法-LoRA%20SFT%20%E2%86%92%20Online%20GRPO%20(RLVR)-4f46e5?style=flat-square" alt="后训练方法" /></a>
+  <a href="#实验结果"><img src="https://img.shields.io/badge/Models-Qwen3--0.6B%20%7C%201.7B-0284c7?style=flat-square" alt="Models" /></a>
   <a href="#实验结果"><img src="https://img.shields.io/badge/Final--200%20Clean-48.5%25%20(%2B8.5%20pp)-0f766e?style=flat-square" alt="Final-200" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
 </p>
